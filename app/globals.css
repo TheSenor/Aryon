@@ -50,7 +50,7 @@ button.primary { background: var(--ink); border-color: var(--ink); color: var(--
 .section { font-size: 1.125rem; font-weight: 600; padding-bottom: 0.75rem; }
 .empty { padding: 1rem 0; border-top: 1px solid var(--line); }
 .foot { padding-top: 2rem; }
-.foot a, .row a, .actions a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.foot a, .refresh a, .row a, .actions a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 
 /* Forms: the import screen and the add task sheet */
 form { display: grid; gap: 1rem; }
@@ -68,6 +68,8 @@ input {
 }
 input::placeholder { color: var(--quiet); }
 form button { min-height: 3.25rem; }
+.help summary { display: flex; align-items: center; min-height: 2.75rem; cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; }
+.help ol { display: grid; gap: 0.5rem; padding: 0.25rem 0 0.5rem 1.25rem; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 .start { max-width: 28rem; padding-top: 10vh; }
 .start h1 { margin: 1.5rem 0 2rem; }
@@ -90,6 +92,10 @@ dialog::backdrop { background: rgb(0 0 0 / 0.45); }
 .next .due { font-size: 1.125rem; }
 .actions { display: flex; align-items: center; gap: 1.25rem; margin-top: 1.25rem; }
 .next .done { flex: 1; min-height: 3.25rem; background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+.refresh { display: grid; gap: 0.25rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.9375rem; color: var(--quiet); }
+.refresh > div { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.refresh button { color: var(--ink); }
 
 .row { display: flex; align-items: center; gap: 1rem; padding: 0.9rem 0; border-top: 1px solid var(--line); }
 .row > div { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 0.9375rem; }

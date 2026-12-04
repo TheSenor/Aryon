@@ -38,6 +38,14 @@ export function ImportScreen({ canGoBack }: { canGoBack: boolean }) {
             aria-invalid={!!error} aria-describedby={error ? "import-error" : undefined}
           />
         </label>
+        <details className="help">
+          <summary>Where do I find my link?</summary>
+          <ol>
+            <li>Open Canvas in a browser, not the app, and go to <b>Calendar</b>.</li>
+            <li>Choose <b>Calendar Feed</b>, below the list of calendars.</li>
+            <li>Copy the link and paste it here.</li>
+          </ol>
+        </details>
         {error && <p id="import-error" className="error" role="alert">{error}</p>}
         <button className="primary" disabled={busy}>{busy ? "Importing…" : "Import"}</button>
         <button type="button" disabled={busy} onClick={() => run("sample")}>Try with sample data</button>
