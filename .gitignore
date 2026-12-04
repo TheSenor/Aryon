@@ -10,3 +10,6 @@ build/
 Thumbs.db
 *.log
 .claude/settings.local.json
+/data/
+next-env.d.ts
+*.tsbuildinfo
