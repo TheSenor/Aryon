@@ -28,3 +28,27 @@ Later: Moodle / Blackboard / Brightspace, syllabus PDF import, workload heatmap,
 - Web first or mobile first?
 - Read-only sync, or write back to the LMS?
 - Free, freemium or school licence?
+
+## The app
+
+Live demo: https://aryon-olive.vercel.app
+
+A Next.js app that imports a Canvas calendar feed and shows what's due in three views: Focus, Week and Courses.
+
+```
+npm install
+npm run dev     # http://127.0.0.1:3000
+npm test
+```
+
+| Part | Where |
+|---|---|
+| Fetching and reading the Canvas feed | `lib/feed.ts`, `app/api/import` |
+| Duplicates and ordering | `lib/items.ts` |
+| Saved data (on the device) | `lib/store.ts` |
+| Screens | `app/` |
+| Sample calendar, moved to today's date | `sample/canvas.ics` |
+
+A Canvas feed link contains a private token. Never commit one.
+
+Sprint status: [docs/progress.md](docs/progress.md). An earlier version that used a Canvas access token is on the local branch `prototype/canvas-api-token`.
