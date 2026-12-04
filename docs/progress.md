@@ -1,22 +1,29 @@
-# Sprint progress
+# Aryon: progreso del Sprint 1
 
-Live demo: https://aryon-olive.vercel.app
+Estas son las funcionalidades que, como equipo de desarrollo, acordamos intentar desarrollar en la reunión de planificación de la primera semana del sprint.
 
-| Story | Status | Note |
+Demo: https://aryon-olive.vercel.app
+
+| Funcionalidad acordada | Historia | Estado | Nota |
+|---|---|---|---|
+| 1. Integración con el calendario de Canvas | US-01 | Hecho | Probada con datos de ejemplo; falta probarla con un enlace personal real. |
+| | US-03 | Hecho | Si el enlace falla, la app explica el motivo y no importa nada. |
+| 2. Guía inicial sencilla | US-02 | Hecho | Explica en tres pasos dónde encontrar el enlace de Canvas. |
+| | US-04 | Hecho | Después de importar, se abre directamente Focus. |
+| 3. Organización automática sin duplicados | US-08 | Hecho | Une las tareas repetidas y las ordena de la más próxima a la más lejana. |
+| 4. Marcar tareas como completadas | US-09 | Hecho | Se guarda al recargar y se puede deshacer durante 6 segundos. |
+| 5. Vista Focus | US-14 | Hecho | Muestra arriba la próxima tarea pendiente. |
+| | US-15 | Hecho | Muestra debajo lo que vence en las próximas 72 horas. |
+| 6. Vista Week | US-18 | Hecho | Muestra los próximos 7 días con el número de tareas pendientes. |
+| 7. Vista By Course | US-23 | Hecho | Muestra las tareas pendientes de cada asignatura. |
+| 8. Tareas manuales | US-26 | Hecho | Aparecen en las tres vistas. |
+| 9. Fechas y horas exactas | US-28 | Hecho | Muestra día de la semana, fecha y hora en la zona horaria del dispositivo. |
+| 10. Recordatorio 24 horas antes | US-30 | No empezado | Solo está el [plan](reminder-plan.md). |
+| 11. Sistema de cuentas | US-05 | No empezado | Por ahora, los datos se guardan en el dispositivo. |
+| 12. Interfaz pensada para el móvil | US-35 | Hecho | Navegación inferior y botones grandes. |
+
+## Añadido
+
+| Historia | Estado | Nota |
 |---|---|---|
-| US-01 Canvas import | Done | Tested with sample data and test feeds; still to try with a real personal feed link. |
-| US-03 Import errors | Done | Wrong or failing links get a plain explanation, and nothing is imported. |
-| US-08 Deduplicate and order | Done | Same title, course and due date become one item; nearest first. |
-| US-28 Exact dates | Done | Weekday, date and time in the device's own time zone. |
-| US-14 Focus: next item | Done | The next unfinished item is the top card. |
-| US-15 Focus: next 72 hours | Done | Listed below the top card, with an empty state. |
-| US-09 Mark as done | Done | Stays after reload, and can be undone for 6 seconds. |
-| US-18 Week view | Done | Today and the next 6 days, with counts and items. |
-| US-23 By Course view | Done | Tap a course to see its unfinished items. |
-| US-26 Manual tasks | Done | Appear in all three views. |
-| US-35 Mobile first | Done | Bottom tab bar and large buttons; checked at 375 px wide. |
-| US-02 Find my link | Done | Three steps on the import screen. |
-| US-04 Straight to Focus | Done | A successful import opens Focus. |
-| US-10 Last updated and refresh | Done | Refresh keeps done items and manual tasks. |
-| US-05 Account | Not started | Needs approval to create a Supabase project. Data is saved on the device for now. |
-| US-30 Reminder | Not started | Planned in [reminder-plan.md](reminder-plan.md). |
+| US-10: última actualización | Hecho | Se puede actualizar a mano y avisa de que Canvas puede tardar hasta 24 horas en reflejar cambios. |

@@ -29,6 +29,10 @@ Later: Moodle / Blackboard / Brightspace, syllabus PDF import, workload heatmap,
 - Read-only sync, or write back to the LMS?
 - Free, freemium or school licence?
 
+## Sprint 1
+
+Las funcionalidades que, como equipo de desarrollo, acordamos intentar desarrollar en la reunión de la primera semana del sprint, y su estado, están en [docs/progress.md](docs/progress.md). Ese alcance sustituye a la lista inicial de ideas de arriba.
+
 ## The app
 
 Live demo: https://aryon-olive.vercel.app
@@ -51,4 +55,4 @@ npm test
 
 A Canvas feed link contains a private token. Never commit one.
 
-Sprint status: [docs/progress.md](docs/progress.md). An earlier version that used a Canvas access token is on the local branch `prototype/canvas-api-token`.
+An earlier version that used a Canvas access token is on the local branch `prototype/canvas-api-token`.
