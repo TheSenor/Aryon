@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { HOUR } from "../lib/dates.ts";
 import { dueTime } from "../lib/items.ts";
 import { CanvasLink, DoneButton, Due, ItemRow } from "./ui/item-row.tsx";
+import { Refresh } from "./ui/refresh.tsx";
 import { useApp } from "./ui/shell.tsx";
 
 export default function Focus() {
@@ -30,7 +30,7 @@ export default function Focus() {
           ? <ul>{rest.map((item) => <ItemRow key={item.id} item={item} />)}</ul>
           : <p className="empty">{soon.length ? "Nothing else is due." : "Nothing is due. Enjoy the break."}</p>}
       </section>
-      <p className="foot"><Link href="/import">Import a different Canvas link</Link></p>
+      <Refresh />
     </>
   );
 }
