@@ -1,37 +1,43 @@
 # The Aryon Project (Name TBD)
 
-An academic coordination layer for university students: every deadline, exam and project from every app (Canvas, Google Classroom, Outlook, syllabi) in one calm, mobile-first view.
+A simple layer on top of Canvas LMS for university students: every Canvas deadline in one calm, mobile-first view.
 
 ## Problem
 
-Academic information is scattered across LMS platforms, syllabi, email and other tools. Students hunt for what is due, copy deadlines by hand, and still miss things. Canvas's to-do list and calendar feeds are unreliable, and general tools (Notion, Todoist, Google Calendar) need heavy manual setup and don't stay in sync.
+Academic information is scattered across Canvas courses, calendars and assignments. Students hunt for what is due, copy deadlines by hand, and still miss things. Canvas's to-do list and calendar feeds are unreliable, and general tools (Notion, Todoist, Google Calendar) need heavy manual setup and don't stay in sync.
 
-## MVP scope (from the feature brainstorm)
+## MVP scope
 
-- **Connect:** Canvas LMS sync, Google Classroom sync, Outlook / Microsoft 365 calendar
-- **Dashboard:** one calendar for all classes, "This week" overview, exam countdowns, attendance per class
-- **Tasks:** one to-do list across all apps, sort by due date and priority, add your own tasks
-- **Reminders:** push and email reminders, alert when a due date changes
+Aryon works with Canvas LMS only for now. These are the features we agreed, as developers, to try to build in the first week's sprint meeting:
 
-Later: Moodle / Blackboard / Brightspace, syllabus PDF import, workload heatmap, grades, write-back to the LMS, study time blocking, morning digest, clash warnings, mobile widgets, AI study planner, group projects, iCal export, themes.
+1. Canvas calendar integration
+2. Simple onboarding
+3. Automatic organization, without duplicates
+4. Marking assignments as done
+5. Focus view: the next 72 hours
+6. Week view: the next seven days
+7. By Course view
+8. Manual tasks
+9. Exact dates and times
+10. One reminder 24 hours before each deadline
+11. Accounts
+12. Mobile-first interface
+
+See [docs/progress.md](docs/progress.md) for the status of each one.
 
 ## Design direction
 
 - Home is a ranked **Focus** view (next 48–72 hours), not a widget dashboard
 - Calm, premium, spacious; one accent colour for urgency, muted course colours
 - Mobile-first, low-friction loop: open, see, act
-- Always show where an item came from (Canvas, syllabus, ...)
+- Always show where an item came from (Canvas or added by hand)
 
 ## Open questions
 
 - Students only, or teachers too?
 - Web first or mobile first?
-- Read-only sync, or write back to the LMS?
+- Read-only sync, or write back to Canvas?
 - Free, freemium or school licence?
-
-## Sprint 1
-
-Las funcionalidades que, como equipo de desarrollo, acordamos intentar desarrollar en la reunión de la primera semana del sprint, y su estado, están en [docs/progress.md](docs/progress.md). Ese alcance sustituye a la lista inicial de ideas de arriba.
 
 ## The app
 
