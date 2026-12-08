@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = { viewportFit: "cover", themeColor: [
-  { media: "(prefers-color-scheme: light)", color: "#f1f4f3" },
-  { media: "(prefers-color-scheme: dark)", color: "#101917" },
+  { media: "(prefers-color-scheme: light)", color: "#eff5f7" },
+  { media: "(prefers-color-scheme: dark)", color: "#172b3b" },
 ] };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
