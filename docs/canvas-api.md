@@ -2,7 +2,7 @@
 
 Short note for the team. It answers what Aryon can read from Canvas with a student's own access, what needs the Canvas admin, how other students would connect, and how the data would stay in sync.
 
-**Status:** endpoints and rules below come from the Canvas REST API documentation. The last column must be confirmed with a real token: run `npm run canvas:probe` (see the end of this note) and fill it in. Until then, treat it as expected, not proven.
+**Status:** endpoints and rules come from the Canvas REST API documentation. The last column was checked on 08 Dec 2026 with Cesar's own student token on `esic.instructure.com`, using `npm run canvas:probe` (field names only, no values).
 
 ## Why the API at all
 
@@ -12,15 +12,15 @@ The calendar link (US-01) has three gaps: Canvas says it can be up to 24 hours l
 
 | Data | Endpoint (GET) | Key fields | Student token enough? | Used by | Confirmed with a real token |
 |---|---|---|---|---|---|
-| Courses | `/api/v1/courses?enrollment_state=active` | `id`, `name`, `course_code` | Yes | T-03 | Pending |
-| Course grade | same, with `include[]=total_scores` | `enrollments[].computed_current_score`, `computed_current_grade`, `computed_final_score` | Yes, unless the teacher hides totals (then the fields are missing) | US-54, US-44 | Pending |
-| Assignments and deadlines | `/api/v1/courses/:id/assignments` | `name`, `due_at`, `lock_at`, `points_possible`, `html_url` | Yes | T-03 | Pending |
-| Brief and instructions | same | `description` (HTML), `submission_types`, `allowed_extensions` | Yes, if the teacher wrote them | US-50, US-58 | Pending |
-| Submission status | same, with `include[]=submission` | `submission.workflow_state`, `submitted_at`, `missing`, `late`, `excused` | Yes | US-49, US-51 | Pending |
-| Assignment grades | `/api/v1/courses/:id/students/submissions?student_ids[]=self` | `score`, `grade`, `posted_at` | Yes, only once the teacher has released (posted) the grade | US-54, US-44 | Pending |
-| To Do list | `/api/v1/planner/items` | `plannable_type`, `plannable_date`, `submissions`, `planner_override` | Yes | US-49 | Pending |
-| Exams | No "exam" type in Canvas. See the rule below | `is_quiz_assignment`, `submission_types`, `name` | Yes | US-53 | Pending |
-| Anything in the admin area | `/api/v1/accounts`, account reports | — | **No** (admin only) | — | Pending (expected: refused) |
+| Courses | `/api/v1/courses?enrollment_state=active` | `id`, `name`, `course_code` | Yes | T-03 | Yes (HTTP 200) |
+| Course grade | `/api/v1/users/self/enrollments?type[]=StudentEnrollment` | `grades.current_score`, `grades.final_score` (numbers); `current_grade` and `final_grade` came back empty, so ESIC shows percentages, not letter grades | Yes, unless the teacher hides totals | US-54, US-44 | Yes (HTTP 200) |
+| Assignments and deadlines | `/api/v1/courses/:id/assignments` | `name`, `due_at`, `lock_at`, `points_possible`, `html_url` | Yes | T-03 | Yes (HTTP 200) |
+| Brief and instructions | same | `description` (HTML), `submission_types`, `allowed_extensions` | Yes, if the teacher wrote them | US-50, US-58 | Yes: `description` and `submission_types` came back; `allowed_extensions` only appears when the teacher sets it |
+| Submission status | same, with `include[]=submission` | `submission.workflow_state`, `submitted_at`, `missing`, `late`, `excused` | Yes | US-49, US-51 | Yes (all five fields present) |
+| Assignment grades | `/api/v1/courses/:id/students/submissions?student_ids[]=self` | `score`, `grade`, `posted_at` | Yes, only once the teacher has released (posted) the grade | US-54, US-44 | Yes (HTTP 200, all three fields present) |
+| To Do list | `/api/v1/planner/items` | `plannable_type`, `plannable_date`, `submissions`, `planner_override` | Yes | US-49 | Yes (HTTP 200) |
+| Exams | No "exam" type in Canvas. See the rule below | `is_quiz_assignment`, `submission_types`, `name` | Yes | US-53 | Partly: `is_quiz_assignment` comes with assignments, but the classic quizzes list (`/api/v1/courses/:id/quizzes`) answered 404, so ESIC most likely uses New Quizzes. Upcoming events (`/api/v1/users/self/upcoming_events`) work |
+| Anything in the admin area | `/api/v1/accounts`, account reports | — | **No** (admin only) | — | Confirmed no access: Canvas answers 200 with an empty list, so a student sees no accounts |
 
 ### Exam rule proposal (US-53)
 
@@ -31,6 +31,13 @@ Canvas has no exam category, so Aryon has to infer it. Proposal, in order:
 3. Teacher calendar events (not assignments) with those words: `/api/v1/calendar_events?type=event&context_codes[]=course_<id>`.
 
 David should confirm the rule. Option 2 also works today with the calendar link, so US-53 can start before the API is available.
+
+## What the real-token check showed
+
+- A student token reads everything Aryon needs for its own user: courses, assignments with deadlines and briefs, submission status, assignment grades, course scores, the To Do list and upcoming events.
+- Grades are possible (US-54): course scores come as percentages from the enrolments call, and assignment grades once the teacher has released them.
+- Exams (US-53): the classic quizzes list is switched off at ESIC, so exam detection should rely on `is_quiz_assignment`, the title words and teacher calendar events.
+- Nothing in the admin area is visible to a student.
 
 ## What needs the Canvas admin
 
@@ -64,8 +71,8 @@ This needs accounts (US-05) and a server-side store, because the tokens must nev
 | Task | Recommendation |
 |---|---|
 | T-03 Proof of concept | Use Cesar's personal token with his own account (allowed by Canvas for personal testing), with simulated data as the fallback. Reuse the read-only client from the `prototype/canvas-api-token` branch. |
-| US-54 / US-44 Grades | Feasible with a student token, if the probe confirms it. Show "Not released yet" when a grade is hidden. |
-| US-53 Exams | Start with the title rule on the calendar data; add the quiz fields once the API is connected. |
+| US-54 / US-44 Grades | Feasible with a student token (confirmed). Use the enrolments call for course scores. Show "Not released yet" when a grade is hidden. |
+| US-53 Exams | Start with the title rule on the calendar data; once the API is connected add `is_quiz_assignment` and teacher calendar events. Do not use the classic quizzes list (switched off at ESIC). |
 | US-50 Task preview | The brief and instructions come from `description`, which the calendar link does not carry. Needs the API (T-03). |
 | Other students | Ask the ESIC Canvas admin about a Developer Key now; it is the only blocker for real users. |
 
