@@ -18,7 +18,7 @@ export function CourseProgress() {
             <div className="bar" role="progressbar" aria-label={course} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
               <span style={{ width: `${percent}%` }} />
             </div>
-            <p className="course">{done} of {total} assignments completed</p>
+            <p className="course">{done} of {total} {total === 1 ? "assignment" : "assignments"} completed</p>
           </li>
         ))}
       </ul>
