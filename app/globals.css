@@ -94,14 +94,23 @@ dialog::backdrop { background: rgb(0 0 0 / 0.45); }
 .next .done { flex: 1; min-height: 3.25rem; background: var(--ink); border-color: var(--ink); color: var(--paper); }
 
 /* Top 3 (US-49): the first task as the big card, the next two as numbered rows.
-   The urgent colour appears once at most, on the first card's deadline (US-37):
-   in the rows a near deadline is set in ink and bold, and words say how soon. */
+   No accent colour here: a solid ink chip says how soon the first task is due,
+   and near deadlines are set in ink and bold. Words carry the urgency (US-37). */
 .top ol { list-style: none; padding: 0; }
 .top .next { margin-bottom: 0.75rem; }
-.top .row .due[data-urgent="true"] { color: var(--ink); font-weight: 500; }
+.top .due[data-urgent="true"] { color: var(--ink); font-weight: 600; }
+.top .when {
+  display: inline-block;
+  margin: 0 0 0.35rem;
+  padding: 0.15rem 0.7rem;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
 .meta { margin-top: 0.15rem; font-size: 0.875rem; color: var(--quiet); }
 .meta span { white-space: nowrap; }
-.meta strong { color: var(--ink); font-weight: 600; }
 .rank { flex: none; align-self: flex-start; width: 1.5rem; padding-top: 0.05rem; font-family: var(--font-display), sans-serif; font-size: 1.25rem; font-weight: 600; color: var(--quiet); font-variant-numeric: tabular-nums; }
 .more { padding-top: 0.5rem; border-top: 1px solid var(--line); }
 .more a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--quiet); }

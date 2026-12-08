@@ -6,26 +6,30 @@ import type { Ranked } from "../../lib/priorities.ts";
 import { CanvasLink, DoneButton, Due } from "./item-row.tsx";
 import { useApp } from "./shell.tsx";
 
-/**
- * How soon, the priority and the status, as one quiet line:
- * "Due tonight · High priority · To do". Words carry the meaning, not colour;
- * only late work is set in bold.
- */
-function Meta({ item, priority, status }: Ranked) {
+/** "Due tonight", "Due tomorrow", or "Overdue": how soon, in words. */
+function When({ item, status }: Pick<Ranked, "item" | "status">) {
   const { now } = useApp();
+  return <>{status === "Overdue" ? "Overdue" : dueIn(item, now)}</>;
+}
+
+/**
+ * The status and the priority as one quiet line ("To do · High priority"),
+ * led by how soon it's due when the chip above doesn't already say it.
+ */
+function Meta({ item, priority, status, withWhen = true }: Ranked & { withWhen?: boolean }) {
   return (
     <p className="meta">
-      {status === "Overdue"
-        ? <strong>Overdue</strong>
-        : <><span>{dueIn(item, now)}</span> · <span>{status}</span></>}
-      {" · "}<span>{priority} priority</span>
+      {withWhen && <><span><When item={item} status={status} /></span> · </>}
+      {status === "Overdue" ? null : <><span>{status}</span> · </>}
+      <span>{priority} priority</span>
     </p>
   );
 }
 
 /**
  * US-49: the 3 most urgent tasks, so Focus never shows the whole pile.
- * The urgent colour appears once at most: on the first task's deadline (US-37).
+ * No accent colour: the first task carries a solid ink chip saying how soon
+ * it's due, and near deadlines are set in bold (US-37 keeps the screen calm).
  * A standalone block, ready to move into Julio's Focus dashboard (US-48).
  */
 export function TopPriorities() {
@@ -40,8 +44,9 @@ export function TopPriorities() {
           <li className="next">
             <p className="course">{first.item.course}</p>
             <h3>{first.item.title}</h3>
+            <p className="when"><When {...first} /></p>
             <Due item={first.item} />
-            <Meta {...first} />
+            <Meta {...first} withWhen={false} />
             <div className="actions"><DoneButton item={first.item} /><CanvasLink item={first.item} /></div>
           </li>
           {rest.map((ranked, i) => (
