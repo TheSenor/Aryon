@@ -88,10 +88,21 @@ dialog::backdrop { background: rgb(0 0 0 / 0.45); }
 
 /* Focus: the one thing to do next */
 .next { padding: 1.25rem; margin-bottom: 2rem; border-radius: 16px; background: var(--field); }
-.next h2 { margin: 0.25rem 0 0.75rem; font-size: 1.625rem; font-weight: 600; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.next h2, .next h3 { margin: 0.25rem 0 0.75rem; font-size: 1.625rem; font-weight: 600; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .next .due { font-size: 1.125rem; }
 .actions { display: flex; align-items: center; gap: 1.25rem; margin-top: 1.25rem; }
 .next .done { flex: 1; min-height: 3.25rem; background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+/* Top 3 (US-49): the first task as the big card, the next two as numbered rows.
+   Only High priority uses the urgent colour; the rest stay quiet. */
+.top ol { list-style: none; padding: 0; }
+.top .next { margin-bottom: 0.75rem; }
+.tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+.tag { padding: 0.1rem 0.6rem; border: 1px solid var(--line); border-radius: 99px; font-size: 0.8125rem; font-weight: 500; color: var(--quiet); }
+.tag[data-priority="High"] { border-color: var(--urgent); color: var(--urgent); font-weight: 600; }
+.rank { flex: none; align-self: flex-start; width: 1.5rem; font-family: var(--font-display), sans-serif; font-size: 1.25rem; font-weight: 600; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.more { border-top: 1px solid var(--line); }
+.more a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--quiet); }
 
 /* Course progress (US-51): a frosted card inside an open course. Only the app's
    existing colours, so it follows the new palette (T-02) and the accent stays for urgency. */
