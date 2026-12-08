@@ -21,6 +21,17 @@ export function priorityOf(item: Pick<Item, "due">, now: number): Priority {
   return "Low";
 }
 
+/** How soon, in words a student would use: "Due tonight", "Due tomorrow", "Due in 3 days". */
+export function dueIn(item: Pick<Item, "due">, now: Date): string {
+  const due = new Date(item.due);
+  if (due.getTime() < now.getTime()) return "Late";
+  const day = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const days = Math.round((day(due) - day(now)) / (24 * HOUR));
+  if (days === 0) return due.getHours() >= 18 ? "Due tonight" : "Due today";
+  if (days === 1) return "Due tomorrow";
+  return `Due in ${days} days`;
+}
+
 /**
  * The most urgent unfinished tasks (US-49): late work first, then the nearest
  * deadline. Exams will weigh in once US-53 can spot them in the Canvas data.

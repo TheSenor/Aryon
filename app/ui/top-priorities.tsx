@@ -1,23 +1,31 @@
 "use client";
 
 import Link from "next/link";
-import { topPriorities } from "../../lib/priorities.ts";
+import { dueIn, topPriorities } from "../../lib/priorities.ts";
 import type { Ranked } from "../../lib/priorities.ts";
 import { CanvasLink, DoneButton, Due } from "./item-row.tsx";
 import { useApp } from "./shell.tsx";
 
-/** Priority and status, side by side. Only High uses the urgent colour. */
-function Tags({ priority, status }: Pick<Ranked, "priority" | "status">) {
+/**
+ * How soon, the priority and the status, as one quiet line:
+ * "Due tonight · High priority · To do". Words carry the meaning, not colour;
+ * only late work is set in bold.
+ */
+function Meta({ item, priority, status }: Ranked) {
+  const { now } = useApp();
   return (
-    <p className="tags">
-      <span className="tag" data-priority={priority}>{priority} priority</span>
-      <span className="tag">{status}</span>
+    <p className="meta">
+      {status === "Overdue"
+        ? <strong>Overdue</strong>
+        : <><span>{dueIn(item, now)}</span> · <span>{status}</span></>}
+      {" · "}<span>{priority} priority</span>
     </p>
   );
 }
 
 /**
  * US-49: the 3 most urgent tasks, so Focus never shows the whole pile.
+ * The urgent colour appears once at most: on the first task's deadline (US-37).
  * A standalone block, ready to move into Julio's Focus dashboard (US-48).
  */
 export function TopPriorities() {
@@ -33,20 +41,20 @@ export function TopPriorities() {
             <p className="course">{first.item.course}</p>
             <h3>{first.item.title}</h3>
             <Due item={first.item} />
-            <Tags {...first} />
+            <Meta {...first} />
             <div className="actions"><DoneButton item={first.item} /><CanvasLink item={first.item} /></div>
           </li>
-          {rest.map(({ item, ...tags }, i) => (
-            <li key={item.id} className="row">
+          {rest.map((ranked, i) => (
+            <li key={ranked.item.id} className="row">
               <span className="rank" aria-hidden="true">{i + 2}</span>
               <div>
-                <p className="name">{item.title}</p>
-                <p className="course">{item.course}</p>
-                <Due item={item} />
-                <Tags {...tags} />
-                <CanvasLink item={item} />
+                <p className="course">{ranked.item.course}</p>
+                <p className="name">{ranked.item.title}</p>
+                <Due item={ranked.item} />
+                <Meta {...ranked} />
+                <CanvasLink item={ranked.item} />
               </div>
-              <DoneButton item={item} />
+              <DoneButton item={ranked.item} />
             </li>
           ))}
         </ol>

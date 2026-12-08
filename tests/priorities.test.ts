@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { HOUR } from "../lib/dates.ts";
 import type { Item } from "../lib/items.ts";
-import { priorityOf, topPriorities } from "../lib/priorities.ts";
+import { dueIn, priorityOf, topPriorities } from "../lib/priorities.ts";
 
 const NOW = Date.parse("2026-12-08T12:00:00.000Z");
 const inHours = (hours: number) => new Date(NOW + hours * HOUR).toISOString();
@@ -37,6 +37,15 @@ test("done tasks and work more than a week late are left out", () => {
 
 test("priority is High within 24 hours, Medium within 72 and Low after", () => {
   assert.deepEqual([23, 24, 71, 72].map((h) => priorityOf({ due: inHours(h) }, NOW)), ["High", "Medium", "Medium", "Low"]);
+});
+
+test("how soon is said in plain words", () => {
+  const now = new Date(2026, 11, 8, 10, 0);
+  const at = (day: number, hour: number) => ({ due: new Date(2026, 11, day, hour, 0).toISOString() });
+  assert.deepEqual(
+    [at(8, 9), at(8, 15), at(8, 23), at(9, 12), at(11, 18)].map((d) => dueIn(d, now)),
+    ["Late", "Due today", "Due tonight", "Due tomorrow", "Due in 3 days"],
+  );
 });
 
 test("nothing to do means an empty list", () => {

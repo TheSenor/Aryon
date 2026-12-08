@@ -94,15 +94,18 @@ dialog::backdrop { background: rgb(0 0 0 / 0.45); }
 .next .done { flex: 1; min-height: 3.25rem; background: var(--ink); border-color: var(--ink); color: var(--paper); }
 
 /* Top 3 (US-49): the first task as the big card, the next two as numbered rows.
-   Only High priority uses the urgent colour; the rest stay quiet. */
+   The urgent colour appears once at most, on the first card's deadline (US-37):
+   in the rows a near deadline is set in ink and bold, and words say how soon. */
 .top ol { list-style: none; padding: 0; }
 .top .next { margin-bottom: 0.75rem; }
-.tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
-.tag { padding: 0.1rem 0.6rem; border: 1px solid var(--line); border-radius: 99px; font-size: 0.8125rem; font-weight: 500; color: var(--quiet); }
-.tag[data-priority="High"] { border-color: var(--urgent); color: var(--urgent); font-weight: 600; }
-.rank { flex: none; align-self: flex-start; width: 1.5rem; font-family: var(--font-display), sans-serif; font-size: 1.25rem; font-weight: 600; color: var(--quiet); font-variant-numeric: tabular-nums; }
-.more { border-top: 1px solid var(--line); }
+.top .row .due[data-urgent="true"] { color: var(--ink); font-weight: 500; }
+.meta { margin-top: 0.15rem; font-size: 0.875rem; color: var(--quiet); }
+.meta span { white-space: nowrap; }
+.meta strong { color: var(--ink); font-weight: 600; }
+.rank { flex: none; align-self: flex-start; width: 1.5rem; padding-top: 0.05rem; font-family: var(--font-display), sans-serif; font-size: 1.25rem; font-weight: 600; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.more { padding-top: 0.5rem; border-top: 1px solid var(--line); }
 .more a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--quiet); }
+.more a:hover { color: var(--ink); }
 
 /* Course progress (US-51): a frosted card inside an open course. Only the app's
    existing colours, so it follows the new palette (T-02) and the accent stays for urgency. */
