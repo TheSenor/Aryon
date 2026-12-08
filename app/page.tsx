@@ -2,6 +2,7 @@
 
 import { HOUR } from "../lib/dates.ts";
 import { dueTime } from "../lib/items.ts";
+import { CourseProgress } from "./ui/course-progress.tsx";
 import { CanvasLink, DoneButton, Due, ItemRow } from "./ui/item-row.tsx";
 import { Refresh } from "./ui/refresh.tsx";
 import { useApp } from "./ui/shell.tsx";
@@ -30,6 +31,7 @@ export default function Focus() {
           ? <ul>{rest.map((item) => <ItemRow key={item.id} item={item} />)}</ul>
           : <p className="empty">{soon.length ? "Nothing else is due." : "Nothing is due. Enjoy the break."}</p>}
       </section>
+      <CourseProgress />
       <Refresh />
     </>
   );

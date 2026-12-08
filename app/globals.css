@@ -93,6 +93,14 @@ dialog::backdrop { background: rgb(0 0 0 / 0.45); }
 .actions { display: flex; align-items: center; gap: 1.25rem; margin-top: 1.25rem; }
 .next .done { flex: 1; min-height: 3.25rem; background: var(--ink); border-color: var(--ink); color: var(--paper); }
 
+/* Course progress (US-51): plain ink, because the accent colour is only for urgency. */
+[aria-labelledby="progress"] { margin-top: 2rem; }
+.progress { display: grid; gap: 0.4rem; padding: 0.9rem 0; border-top: 1px solid var(--line); font-size: 0.9375rem; }
+.progress > p:first-child { display: flex; justify-content: space-between; gap: 1rem; overflow-wrap: anywhere; }
+.percent { font-weight: 600; font-variant-numeric: tabular-nums; }
+.bar { height: 0.5rem; border-radius: 99px; background: var(--line); overflow: hidden; }
+.bar > span { display: block; height: 100%; border-radius: inherit; background: var(--ink); }
+
 .refresh { display: grid; gap: 0.25rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.9375rem; color: var(--quiet); }
 .refresh > div { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .refresh button { color: var(--ink); }
