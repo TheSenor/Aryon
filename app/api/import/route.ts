@@ -8,12 +8,19 @@ const sample = async () => parseFeed(shiftSample(await readFile(join(process.cwd
 
 /**
  * T-03: a personal Canvas token may only be used by its owner (Canvas's rules),
- * so it is read only while running on the owner's own computer (`npm run dev`).
+ * so it is read only when the app is opened on this same computer
+ * (localhost, with `npm run dev` or `npm start`) and `.env.local` has one.
  * Everywhere else, including the live demo, the same flow runs on simulated data.
  */
-async function canvasApi() {
+const LOCAL = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+async function canvasApi(request: Request) {
   const token = process.env.CANVAS_TOKEN?.trim();
-  if (process.env.NODE_ENV !== "development" || !token) return { ...simulateCanvas(await sample()), simulated: true };
+  const local = LOCAL.has(new URL(request.url).hostname) && !process.env.VERCEL;
+  if (!token || !local) {
+    const reason = local ? "There is no Canvas token in .env.local, so this is simulated data." : "This is simulated data.";
+    return { ...simulateCanvas(await sample()), simulated: true, notice: reason };
+  }
   return { ...(await fetchCanvas(checkBaseUrl(process.env.CANVAS_BASE_URL), token)), simulated: false };
 }
 
@@ -22,7 +29,7 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const feed = typeof body?.feed === "string" ? body.feed : "";
   try {
-    if (feed === "canvas-api") return Response.json(await canvasApi());
+    if (feed === "canvas-api") return Response.json(await canvasApi(request));
     return Response.json({ items: feed === "sample" ? await sample() : parseFeed(await fetchFeed(feed)) });
   } catch (error) {
     if (error instanceof FeedError || error instanceof CanvasError) return Response.json({ error: error.message }, { status: 422 });

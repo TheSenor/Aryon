@@ -12,7 +12,7 @@ export function Refresh() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   if (!state?.feed || !state.updatedAt) return null;
-  const { feed, updatedAt, simulated } = state;
+  const { feed, updatedAt, simulated, notice } = state;
   const date = new Date(updatedAt);
 
   async function refresh() {
@@ -32,7 +32,7 @@ export function Refresh() {
       {error && <p className="error" role="alert">{error} Your saved items are still here.</p>}
       <p>
         {feed === "canvas-api"
-          ? simulated ? "This is simulated Canvas data." : "Read straight from Canvas, so changes show as soon as you refresh."
+          ? simulated ? notice ?? "This is simulated Canvas data." : "Read straight from Canvas, so changes show as soon as you refresh."
           : <>{feed === "sample" && "This is sample data. "}Changes in Canvas can take up to 24 hours to show here.</>}
       </p>
       <Link href="/import">{feed === "sample" || simulated ? "Import your Canvas link" : "Import a different Canvas link"}</Link>

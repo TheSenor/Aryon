@@ -14,6 +14,8 @@ export type State = {
   grades: CourseGrade[];
   /** True when "canvas-api" ran on simulated data because no token was available. */
   simulated?: boolean;
+  /** Why the data is simulated, in words for the student. */
+  notice?: string;
 };
 
 const KEY = "aryon";
@@ -64,6 +66,7 @@ export async function importFeed(feed: string): Promise<string | null> {
   let items: ImportedItem[];
   let grades: CourseGrade[];
   let simulated: boolean;
+  let notice: string | undefined;
   try {
     const response = await fetch("/api/import", {
       method: "POST",
@@ -75,10 +78,11 @@ export async function importFeed(feed: string): Promise<string | null> {
     items = result.items;
     grades = result.grades ?? [];
     simulated = !!result.simulated;
+    notice = result.notice;
   } catch {
     return "Aryon couldn’t connect. Check your internet and try again.";
   }
-  write({ items: mergeImport(read().items, items), feed, updatedAt: new Date().toISOString(), grades, simulated });
+  write({ items: mergeImport(read().items, items), feed, updatedAt: new Date().toISOString(), grades, simulated, notice });
   return null;
 }
 
