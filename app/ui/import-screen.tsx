@@ -49,6 +49,8 @@ export function ImportScreen({ canGoBack }: { canGoBack: boolean }) {
         {error && <p id="import-error" className="error" role="alert">{error}</p>}
         <button className="primary" disabled={busy}>{busy ? "Importing…" : "Import"}</button>
         <button type="button" disabled={busy} onClick={() => run("sample")}>Try with sample data</button>
+        <button type="button" disabled={busy} onClick={() => run("canvas-api")}>Try the Canvas connection (test)</button>
+        <p className="foot">The test adds grades and what you’ve handed in. On the demo it uses simulated data.</p>
       </form>
       {canGoBack && <p className="foot"><Link href="/">Back to Focus</Link></p>}
     </main>

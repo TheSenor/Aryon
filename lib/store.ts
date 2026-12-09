@@ -2,18 +2,22 @@
 
 import { useSyncExternalStore } from "react";
 import { mergeImport, tidy } from "./items.ts";
-import type { ImportedItem, Item } from "./items.ts";
+import type { CourseGrade, ImportedItem, Item } from "./items.ts";
 
 /** Everything Aryon saves. This module is the only place that knows where. */
 export type State = {
   items: Item[];
-  /** The Canvas feed link, "sample", or null before the first import. */
+  /** The Canvas feed link, "sample", "canvas-api", or null before the first import. */
   feed: string | null;
   updatedAt: string | null;
+  /** Course scores from the Canvas API (US-54); empty for a calendar link. */
+  grades: CourseGrade[];
+  /** True when "canvas-api" ran on simulated data because no token was available. */
+  simulated?: boolean;
 };
 
 const KEY = "aryon";
-const EMPTY: State = { items: [], feed: null, updatedAt: null };
+const EMPTY: State = { items: [], feed: null, updatedAt: null, grades: [] };
 const listeners = new Set<() => void>();
 let current: State | null = null;
 
@@ -55,9 +59,11 @@ function subscribe(notify: () => void) {
 /** Null until the browser has loaded the saved data. */
 export const useStore = () => useSyncExternalStore<State | null>(subscribe, read, () => null);
 
-/** Imports a feed link or "sample". Returns a message if it failed and changed nothing. */
+/** Imports a feed link, "sample" or "canvas-api". Returns a message if it failed and changed nothing. */
 export async function importFeed(feed: string): Promise<string | null> {
   let items: ImportedItem[];
+  let grades: CourseGrade[];
+  let simulated: boolean;
   try {
     const response = await fetch("/api/import", {
       method: "POST",
@@ -67,10 +73,12 @@ export async function importFeed(feed: string): Promise<string | null> {
     const result = await response.json();
     if (!response.ok) return result.error;
     items = result.items;
+    grades = result.grades ?? [];
+    simulated = !!result.simulated;
   } catch {
     return "Aryon couldn’t connect. Check your internet and try again.";
   }
-  write({ items: mergeImport(read().items, items), feed, updatedAt: new Date().toISOString() });
+  write({ items: mergeImport(read().items, items), feed, updatedAt: new Date().toISOString(), grades, simulated });
   return null;
 }
 
