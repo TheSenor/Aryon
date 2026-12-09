@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { mergeImport, tidy } from "./items.ts";
 import type { ImportedItem, Item } from "./items.ts";
 
-/** Everything Aryon saves. This module is the only place that knows where. */
+/** The academic data Aryon saves on this device. */
 export type State = {
   items: Item[];
   /** The Canvas feed link, "sample", or null before the first import. */
