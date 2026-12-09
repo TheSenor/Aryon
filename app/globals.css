@@ -88,10 +88,33 @@ dialog::backdrop { background: rgb(0 0 0 / 0.45); }
 
 /* Focus: the one thing to do next */
 .next { padding: 1.25rem; margin-bottom: 2rem; border-radius: 16px; background: var(--field); }
-.next h2 { margin: 0.25rem 0 0.75rem; font-size: 1.625rem; font-weight: 600; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.next h2, .next h3 { margin: 0.25rem 0 0.75rem; font-size: 1.625rem; font-weight: 600; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .next .due { font-size: 1.125rem; }
 .actions { display: flex; align-items: center; gap: 1.25rem; margin-top: 1.25rem; }
 .next .done { flex: 1; min-height: 3.25rem; background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+/* Top 3 (US-49): the first task as the big card, the next two as numbered rows.
+   No accent colour here: a solid ink chip says how soon the first task is due,
+   and near deadlines are set in ink and bold. Words carry the urgency (US-37). */
+.top ol { list-style: none; padding: 0; }
+.top .next { margin-bottom: 0.75rem; }
+.top .due[data-urgent="true"] { color: var(--ink); font-weight: 600; }
+.top .when {
+  display: inline-block;
+  margin: 0 0 0.35rem;
+  padding: 0.15rem 0.7rem;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.meta { margin-top: 0.15rem; font-size: 0.875rem; color: var(--quiet); }
+.meta span { white-space: nowrap; }
+.rank { flex: none; align-self: flex-start; width: 1.5rem; padding-top: 0.05rem; font-family: var(--font-display), sans-serif; font-size: 1.25rem; font-weight: 600; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.more { padding-top: 0.5rem; border-top: 1px solid var(--line); }
+.more a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--quiet); }
+.more a:hover { color: var(--ink); }
 
 /* Course progress (US-51): a frosted card inside an open course. Only the app's
    existing colours, so it follows the new palette (T-02) and the accent stays for urgency. */
