@@ -70,6 +70,8 @@ David approved these features for Sprint 2, and Cesar built them on the branch `
 | US-65: Study plan for exams | Cesar | Done | Spreads study sessions over the lightest days before an exam. |
 | US-66: Deadline alerts and reminders | Cesar | Done | Alerts inside Aryon, and a browser reminder 24 hours before a deadline if you switch it on. |
 | US-67: Task details panel | Cesar | Done | Brief, steps, the day you'll work on it, edit and delete for your own tasks, and a link to Canvas. |
+| US-68: Task types with coloured labels | Cesar | Done | Exam, Presentation, Project or Assignment, guessed from the title and changeable in the task details. |
+| US-69: Week as a calendar of cards | Cesar | Done | A card per task with course, status, days left and type label. |
 
 The redesign also covers some older stories from the Later list: US-56, US-57, US-21, US-27, US-20, US-13 and US-07.
 
