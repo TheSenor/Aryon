@@ -55,3 +55,23 @@ All merged into `main` on 10 Dec 2026. Julio's stories marked In progress still 
 | US-53: Upcoming exams | Cesar | Done | Exams in the next 30 days with days left. Canvas has no exam type, so Aryon guesses from quizzes and the title. |
 | US-54: Grades from Canvas | Cesar | Done | Course and assignment grades the teacher has released. |
 
+### Redesign (10 Dec 2026)
+
+David approved these features for Sprint 2, and Cesar built them on the branch `feature/cesar-week2-redesign`.
+
+| Story | Owner | Status | Note |
+|---|---|---|---|
+| T-06: Redesign and design system | Cesar | Done | "Reading Room": calm green with one blue accent, rows instead of cards, light and dark, phone and computer. [DESIGN.md](../DESIGN.md) |
+| US-60: Daily briefing | Cesar | Done | A few lines at the top of Today: what's due soon, your heaviest day, exams without study time. |
+| US-61: Smart priority with reasons | Cesar | Done | Tasks are ranked by how soon they're due, exams and how busy the day is, and each one says why. |
+| US-62: Focus timer | Cesar | Done | Work and rest timer for one task; time spent is saved per task and per day. |
+| US-63: Plan the week by dragging | Cesar | Done | Drag a task onto a day in Week, or pick the day from the task. |
+| US-64: Command palette | Cesar | Done | Ctrl+K to search, go anywhere, and add tasks in plain words. |
+| US-65: Study plan for exams | Cesar | Done | Spreads study sessions over the lightest days before an exam. |
+| US-66: Deadline alerts and reminders | Cesar | Done | Alerts inside Aryon, and a browser reminder 24 hours before a deadline if you switch it on. |
+| US-67: Task details panel | Cesar | Done | Brief, steps, the day you'll work on it, edit and delete for your own tasks, and a link to Canvas. |
+
+The redesign also covers some older stories from the Later list: US-56, US-57, US-21, US-27, US-16, US-20 and US-07.
+
+The new design shows each course's colour but no longer its emoji, and it replaces the Focus dashboard with Today. Both touch Julio's US-52 and US-48, so we need to agree on them together.
+

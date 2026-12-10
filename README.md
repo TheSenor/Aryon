@@ -27,10 +27,14 @@ See [progress](docs/progress.md) for the status of each one in Sprint 1 and Spri
 
 ## Design direction
 
-- **Focus** brings together upcoming exams, the top three unfinished priorities and course progress with available grades
-- Calm, premium, spacious; one accent colour for urgency, muted course colours
-- Mobile-first, low-friction loop: open, see, act
-- Always show where an item came from (Canvas or added by hand)
+The Sprint 2 redesign (approved by David) is called **Reading Room**. The full system is in [DESIGN.md](DESIGN.md).
+
+- A calm reading-room green, with one blue accent for what to do next
+- Hairline rows instead of cards, and a column of exact due dates on the right, like the date-due slip in a library book
+- Each course has its own colour, shown as a small square next to its name
+- The task you should work on now sits on "your desk", lit like a reading lamp
+- Light and dark modes, and the same app on a phone and a computer
+- Every suggestion says why it was made. The rules are simple and written down; nothing is presented as AI
 
 ## Open questions
 
@@ -43,13 +47,15 @@ See [progress](docs/progress.md) for the status of each one in Sprint 1 and Spri
 
 Live demo: https://aryon-olive.vercel.app
 
-A Next.js app that imports a Canvas calendar feed and shows what's due in three views:
+A Next.js app that imports a Canvas calendar feed and helps you plan around it:
 
-- **Focus**: upcoming exams, your top 3 priorities, and course progress with grades.
-- **Week**: a board with one column per day; tap or hover a task to preview it.
-- **Courses**: each course's tasks, progress, grades (from Canvas and your own) and absences.
+- **Today**: a short daily briefing, the task to do now with the reasons it comes first, what's up next, and your exams with a button to plan study days.
+- **Week**: a calendar with one column per day. Drag a task onto the day you'll work on it; on a phone, open it and pick a day.
+- **Focus**: a timer for one task (25 minutes of work and 5 of rest by default) that keeps track of the time you put in.
+- **Courses**: each course's open work, progress, grades (from Canvas and your own) and absences.
+- **Settings**: theme, timer length, deadline reminders, the absence rule and your Canvas data.
 
-It has a light and a dark theme, and each course keeps its own colour and emoji everywhere.
+Press Ctrl+K (Cmd+K on a Mac) to search or to add a task in plain words, like "Essay draft fri 18:00 #fin". Click any task to open its details: steps, the day you'll work on it, and a link back to Canvas.
 
 ```
 npm install
@@ -63,7 +69,10 @@ npm test
 | Canvas API test connection and simulated data (T-03) | `lib/canvas.ts`, [notes](docs/canvas-proof-of-concept.md) |
 | Grades (US-44, US-54), exams (US-53), absences (US-45) | `lib/grades.ts`, `lib/exams.ts`, `lib/absences.ts` |
 | Top 3 priorities (US-49) | `lib/priorities.ts` |
-| Theme and course colours (US-47, US-52) | `lib/theme.ts`, `lib/course-identity.ts` |
+| Ranking with reasons, daily briefing, study days, week load, quick add | `lib/planner.ts` |
+| Deadline alerts and reminders | `lib/alerts.ts` |
+| Theme and course colours (US-47, US-52) | `lib/theme.ts`, `lib/course-identity.ts`, `app/ui/theme.tsx` |
+| Design system (colours, type, rows, panel, motion) | `app/globals.css`, [DESIGN.md](DESIGN.md) |
 | Duplicates and ordering | `lib/items.ts` |
 | Saved data (on the device) | `lib/store.ts` |
 | Screens | `app/` |
