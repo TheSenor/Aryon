@@ -131,7 +131,7 @@ dialog::backdrop { background: rgb(12 30 43 / 0.5); }
 
 /* Shared surfaces for tasks and course progress. */
 .next { --field: var(--wash); }
-.next, .group, .progress-card {
+.next, .group {
   border: 1px solid var(--line);
   border-radius: var(--card-radius);
   background: var(--field);
@@ -165,27 +165,48 @@ dialog::backdrop { background: rgb(12 30 43 / 0.5); }
 .more a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--quiet); }
 .more a:hover { color: var(--ink); }
 
-/* Course progress (US-51): a frosted card inside an open course. Only the app's
-   existing colours, so it follows the new palette (T-02) and the accent stays for urgency. */
-.progress-card {
-  display: grid;
-  gap: 0.6rem;
-  margin: 0.25rem 0 1rem;
-  padding: 1rem 1.1rem 1.1rem;
-  background:
-    radial-gradient(18rem 8rem at 0% 0%, var(--wash), transparent 75%),
-    color-mix(in srgb, var(--field) 65%, transparent);
-  backdrop-filter: blur(14px);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--field) 65%, transparent), var(--card-shadow);
-  animation: card-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.progress-card .percent { font-family: var(--font-display), sans-serif; font-size: 2.25rem; font-weight: 600; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
-.progress-card .percent span { font-size: 1.125rem; margin-left: 0.1rem; color: var(--quiet); }
-.progress-card .course { font-size: 0.875rem; }
-.bar { height: 0.375rem; border-radius: 99px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; }
-.bar > span { display: block; height: 100%; border-radius: inherit; background: var(--ink); transition: width 300ms ease-out; }
-@keyframes card-in { from { opacity: 0; transform: translateY(6px); } }
-@media (prefers-reduced-motion: reduce) { .progress-card { animation: none; } .bar > span { transition: none; } }
+/* Upcoming exams (US-53): days left in a fixed column, bold when 3 days or fewer. No accent colour (US-37). */
+.exams { margin-top: 2rem; }
+.exams ul { list-style: none; padding: 0; }
+.exams .study { padding-bottom: 0.75rem; font-size: 0.9375rem; color: var(--quiet); }
+.exams .study b { color: var(--ink); font-weight: 600; }
+.meta b { font-weight: 600; color: var(--ink); }
+
+/* Course overview (US-51, US-54): flat, no boxes. One stats row, then hairline sections. */
+.glance { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; padding: 0.25rem 0 1.25rem; }
+.glance .stat:only-child { grid-column: 1 / -1; }
+.stat-label { font-size: 0.8125rem; color: var(--quiet); }
+.stat-value { margin-top: 0.2rem; font-family: var(--font-display), sans-serif; font-size: 1.75rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.stat-value span { font-size: 1rem; margin-left: 0.1rem; color: var(--quiet); }
+.stat-note { margin-top: 0.35rem; font-size: 0.875rem; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.stat-value.urgent, .stat-note.urgent { color: var(--ink); font-weight: 700; }
+
+/* Meter: one thin line, ink on a faint track. Used for progress and absences. */
+.meter { margin-top: 0.6rem; height: 3px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; }
+.meter > span { display: block; height: 100%; border-radius: inherit; background: var(--ink); transition: width 300ms ease-out; }
+.meter[data-tone="urgent"] > span { background: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .meter > span { transition: none; } }
+
+/* Sections inside an open course: a hairline, a heading row, then content. */
+.section-block { display: grid; gap: 0.75rem; padding: 1.25rem 0; border-top: 1px solid var(--line); }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.section-head h3 { font-size: 0.9375rem; font-weight: 600; color: var(--ink); padding: 0; }
+.section-head .meta-note { font-size: 0.875rem; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.section-block ul { list-style: none; padding: 0; }
+
+/* Text-style actions: no box, so they read as links, not buttons. */
+button.text-action { min-height: 2.75rem; padding: 0 0.25rem; border: 0; background: none; color: var(--quiet); font: inherit; font-size: 0.9375rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; justify-self: start; }
+button.text-action:hover { color: var(--ink); border-color: transparent; }
+button.text-action.strong { color: var(--ink); }
+
+.absence-form, .grade-form { display: grid; gap: 0.75rem; }
+.absence-form .fields, .grade-form .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.absence-form .actions, .grade-form .actions { display: flex; gap: 1rem; align-items: center; }
+.absence-form .actions button.primary, .grade-form .actions button.primary { min-height: 2.75rem; padding: 0 1.25rem; }
+.absence-form .hint, .grade-form .hint { font-size: 0.875rem; color: var(--quiet); }
+.grade-row .score { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+.grade-row .name { font-size: 0.9375rem; }
+.grade-row .sub { font-size: 0.8125rem; color: var(--quiet); }
 
 .refresh { display: grid; gap: 0.25rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.9375rem; color: var(--quiet); }
 .refresh > div { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
@@ -286,7 +307,7 @@ dialog::backdrop { background: rgb(12 30 43 / 0.5); }
 .exam-list h3, .top .next h3 { margin: 0.55rem 0 0.35rem; line-height: 1.25; }
 .exam-list p, .grade-note { color: var(--quiet); font-size: 0.9rem; }
 .course-summary + .course-summary, .grade-note { margin-top: 0.75rem; }
-.course-summary .progress-card { margin: 0.6rem 0; padding: 0; box-shadow: none; border: 0; background: none; backdrop-filter: none; }
+.course-summary .glance { margin-top: 0.6rem; padding-bottom: 0.25rem; }
 .grade-list summary { display: list-item; padding: 0.65rem 0; cursor: pointer; }
 .grade-list li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 0; border-top: 1px solid var(--line); }
 .grade-list strong { flex-shrink: 0; }

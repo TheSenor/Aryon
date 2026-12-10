@@ -5,7 +5,7 @@ import { isExam, upcomingExams } from "../lib/exams.ts";
 import { parseFeed } from "../lib/feed.ts";
 import { mergeImport } from "../lib/items.ts";
 import type { Item } from "../lib/items.ts";
-import { sampleImport } from "../sample/assignment-details.ts";
+import { simulateCanvas, toItem } from "../lib/canvas.ts";
 
 const item = (id: string, title: string, due: string): Item => ({
   id, title, course: "Marketing Plan", due, allDay: false, source: "canvas", url: null, done: false,
@@ -24,9 +24,9 @@ test("Focus shows upcoming unfinished exams in date order and does not misclassi
   const midterm = item("one", "Midterm quiz", "2026-06-05T12:00Z");
   const exam = item("two", "Examen de historia", "2026-06-04T12:00Z");
   assert.deepEqual(upcomingExams([midterm, exam, { ...exam, done: true }, { ...exam, due: "2025-01-01" },
-    { ...exam, title: "Final report" }], Date.parse("2026-06-03")).map(i => i.id), ["two", "one"]);
-  assert.equal(isExam({ title: "Assessment 2", isExam: true }), true);
-  assert.equal(isExam({ title: "Exam preparation", isExam: false }), false);
+    { ...exam, title: "Final report" }], Date.parse("2026-06-03")).map(exam => exam.item.id), ["two", "one"]);
+  assert.equal(isExam({ title: "Assessment 2", kind: "exam" }), true);
+  assert.equal(isExam({ title: "Final report" }), false);
 });
 
 test("calendar previews retain supplied paragraphs and distinguish unavailable data from sample grades", () => {
@@ -36,14 +36,15 @@ test("calendar previews retain supplied paragraphs and distinguish unavailable d
   const [entry] = parseFeed(calendar);
   assert.equal(entry.brief, "Read the case.");
   assert.equal(entry.instructions, "Explain the outcome.");
-  assert.equal(entry.isExam, true);
+  assert.equal(entry.kind, "exam");
   assert.equal(entry.submissionRequirements, undefined);
   assert.equal(entry.grade, undefined);
-  const demo = sampleImport([entry, { ...entry, id: "event-assignment-113", title: "Earlier work" }]);
-  assert.equal(demo.courseGrades[0].grade, "80%");
-  assert.equal(demo.items[1].grade, "8 / 10");
-  assert.equal(mergeImport([], demo.items).find(i => i.id === "event-assignment-113")?.done, true);
-  assert.equal(entry.submissionRequirements, undefined);
+  const demo = simulateCanvas([entry, { ...entry, id: "two", course: "Statistics" }], Date.parse("2026-06-05"));
+  assert.equal(demo.grades[0].score, 92);
+  const graded = demo.items.find(item => item.grade);
+  assert.ok(graded);
+  assert.equal(mergeImport([], demo.items).find(item => item.id === graded.id)?.done, true);
+  assert.equal(entry.grade, undefined);
 });
 
 test("preview fields use the instructions and submission requirements published in a real-feed format", () => {
@@ -54,4 +55,16 @@ test("preview fields use the instructions and submission requirements published 
   assert.equal(entry.brief, "Read the chapter.");
   assert.equal(entry.instructions, "Compare the sources.");
   assert.equal(entry.submissionRequirements, "PDF.");
+});
+
+test("Canvas API previews receive the teacher's description, submission methods and file extensions", () => {
+  const assignment = { id: "7", name: "Coursework", due_at: "2026-06-05T12:00Z",
+    description: "<p>Choose an industry.</p><p>Compare the sources.</p>",
+    submission_types: ["online_upload"], allowed_extensions: ["pdf", "docx"],
+    submission: { score: 0, posted_at: "2026-06-06" }, points_possible: 10 };
+  const entry = toItem(assignment, "History");
+  assert.equal(entry?.descriptionHtml, assignment.description);
+  assert.equal(entry?.submissionRequirements, "File upload. Accepted files: PDF, DOCX");
+  assert.deepEqual(entry?.grade, { score: 0, outOf: 10 });
+  assert.equal(toItem({ ...assignment, submission: { score: 7, posted_at: null } }, "History")?.grade, undefined);
 });

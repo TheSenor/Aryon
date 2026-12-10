@@ -15,7 +15,7 @@ function TaskPreview({ item, close, id }: { item: Item; close: () => void; id: s
       <dl>
         <dt>Course</dt><dd><CourseBadge course={item.course} /></dd>
         <dt>Brief</dt><dd>{item.brief || absent}</dd>
-        <dt>Instructions</dt><dd>{item.instructions || absent}</dd>
+        <dt>Instructions</dt><dd>{item.instructions || (item.brief ? "See the assignment brief." : absent)}</dd>
         <dt>Submission requirements</dt><dd>{item.submissionRequirements || absent}</dd>
         <dt>Deadline</dt><dd><time dateTime={item.due}>{formatDue(item)}</time></dd>
         <dt>Status</dt><dd>{item.done ? "Completed" : "To do"}</dd>

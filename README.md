@@ -54,6 +54,8 @@ npm test
 | Part | Where |
 |---|---|
 | Fetching and reading the Canvas feed | `lib/feed.ts`, `app/api/import` |
+| Canvas API test connection and simulated data (T-03) | `lib/canvas.ts`, [notes](docs/canvas-proof-of-concept.md) |
+| Grades (US-54) and exams (US-53) | `lib/grades.ts`, `lib/exams.ts` |
 | Duplicates and ordering | `lib/items.ts` |
 | Saved data (on the device) | `lib/store.ts` |
 | Screens | `app/` |

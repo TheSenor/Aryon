@@ -21,7 +21,7 @@ type AppData = {
   items: Item[];
   allItems: Item[];
   courseOrder: string[];
-  courseGrades: State["courseGrades"];
+  courseGrades: State["grades"];
   urgentId?: string;
   now: Date;
   finish: (item: Item) => void;
@@ -69,7 +69,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const items = state.items.filter(item => !item.done);
   const urgentId = topPriorities(items, now.getTime(), 1)[0]?.item.id;
   return (
-    <Data value={{ items, allItems: state.items, courseOrder: state.courseOrder, courseGrades: state.courseGrades, urgentId, now, finish }}>
+    <Data value={{ items, allItems: state.items, courseOrder: state.courseOrder, courseGrades: state.grades, urgentId, now, finish }}>
       <main className={path === "/week" ? "week-layout" : undefined}>{children}</main>
       <div className="toast" role="status">
         {finished && <p><span>Done: {finished.title}</span><button onClick={undo}>Undo</button></p>}

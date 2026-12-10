@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { isExam } from "../../lib/exams.ts";
 import { dueIn, topPriorities } from "../../lib/priorities.ts";
 import type { Ranked } from "../../lib/priorities.ts";
 import { CanvasLink, DoneButton, Due } from "./item-row.tsx";
@@ -21,6 +22,7 @@ function Meta({ item, priority, status, withWhen = true }: Ranked & { withWhen?:
   return (
     <p className="meta">
       {withWhen && <><span><When item={item} status={status} /></span> · </>}
+      {isExam(item) && <><b>Exam</b> · </>}
       {status === "Overdue" ? null : <><span>{status}</span> · </>}
       <span>{priority} priority</span>
     </p>
