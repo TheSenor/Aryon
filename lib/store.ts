@@ -4,8 +4,11 @@ import { useSyncExternalStore } from "react";
 import { prepareImportedItem } from "./assignment-details.ts";
 import { extendCourseOrder } from "./course-identity.ts";
 import { mergeImport, tidy } from "./items.ts";
-import type { Absence } from "./absences.ts";
+import { DEFAULT_RULES } from "./absences.ts";
+import type { Absence, AbsenceRules } from "./absences.ts";
+import type { FocusSession } from "./alerts.ts";
 import type { MyGrade } from "./grades.ts";
+import type { Plan, Plans, Step } from "./planner.ts";
 import type { CourseGrade, ImportedItem, Item } from "./items.ts";
 
 /** Everything Aryon saves. This module is the only place that knows where. */
@@ -25,17 +28,38 @@ export type State = {
   absences: Record<string, Absence>;
   /** Grades the student typed in (US-44). */
   myGrades: MyGrade[];
+  /** The student's own plan per item id: planned day and steps. Never touched by an import. */
+  plans: Plans;
+  /** Focus Mode sessions. */
+  sessions: FocusSession[];
+  /** Ids already sent a browser reminder, so each deadline gets one. */
+  reminded: string[];
+  prefs: Prefs;
 };
 
+export type Prefs = {
+  focusMinutes: number;
+  breakMinutes: number;
+  /** Browser reminders 24 hours before a deadline, while Aryon is open. */
+  notify: boolean;
+  absence: AbsenceRules;
+};
+
+export const DEFAULT_PREFS: Prefs = { focusMinutes: 25, breakMinutes: 5, notify: false, absence: DEFAULT_RULES };
+
 const KEY = "aryon";
-const EMPTY: State = { items: [], courseOrder: [], feed: null, updatedAt: null, grades: [], absences: {}, myGrades: [] };
+const EMPTY: State = {
+  items: [], courseOrder: [], feed: null, updatedAt: null, grades: [], absences: {}, myGrades: [],
+  plans: {}, sessions: [], reminded: [], prefs: DEFAULT_PREFS,
+};
 const listeners = new Set<() => void>();
 let current: State | null = null;
 
 function read(): State {
   if (!current) {
     try {
-      const saved: State = { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
+      const parsed = JSON.parse(localStorage.getItem(KEY) ?? "{}");
+      const saved: State = { ...EMPTY, ...parsed, prefs: { ...DEFAULT_PREFS, ...parsed.prefs } };
       current = { ...saved, courseOrder: extendCourseOrder(saved.courseOrder, [...saved.items, ...saved.grades]) };
     } catch {
       current = EMPTY;
@@ -121,4 +145,77 @@ export function addMyGrade(grade: Omit<MyGrade, "id">) {
 export function removeMyGrade(id: string) {
   const state = read();
   write({ ...state, myGrades: state.myGrades.filter((grade) => grade.id !== id) });
+}
+
+/** US-27: change a task the student added by hand. Canvas items are read-only. */
+export function editTask(id: string, task: Pick<Item, "title" | "course" | "due">) {
+  const state = read();
+  write({ ...state, items: tidy(state.items.map((item) => (item.id === id && item.source === "manual" ? { ...item, ...task } : item))) });
+}
+
+/** US-27: delete a task the student added by hand, with its plan. */
+export function deleteTask(id: string) {
+  const state = read();
+  const { [id]: _removed, ...plans } = state.plans;
+  write({ ...state, items: state.items.filter((item) => !(item.id === id && item.source === "manual")), plans });
+}
+
+function updatePlan(id: string, change: (plan: Plan) => Plan) {
+  const state = read();
+  write({ ...state, plans: { ...state.plans, [id]: change(state.plans[id] ?? {}) } });
+}
+
+/** Plan the day to work on an item (Week drag and drop), or clear it with null. */
+export function planDay(id: string, day: string | null) {
+  updatePlan(id, ({ day: _old, ...plan }) => (day ? { ...plan, day } : plan));
+}
+
+/** US-56: break work into steps, each with an optional day. */
+export function addStep(id: string, title: string, day?: string) {
+  const step: Step = { id: `step-${Date.now()}-${Math.round(Math.random() * 1e4)}`, title, done: false, ...(day && { day }) };
+  updatePlan(id, (plan) => ({ ...plan, steps: [...(plan.steps ?? []), step] }));
+}
+
+export function addSteps(id: string, steps: { title: string; day?: string }[]) {
+  const stamp = Date.now();
+  updatePlan(id, (plan) => ({
+    ...plan,
+    steps: [...(plan.steps ?? []), ...steps.map((step, i): Step => ({ id: `step-${stamp}-${i}`, title: step.title, done: false, ...(step.day && { day: step.day }) }))],
+  }));
+}
+
+export function toggleStep(id: string, stepId: string) {
+  updatePlan(id, (plan) => ({ ...plan, steps: (plan.steps ?? []).map((step) => (step.id === stepId ? { ...step, done: !step.done } : step)) }));
+}
+
+export function removeStep(id: string, stepId: string) {
+  updatePlan(id, (plan) => ({ ...plan, steps: (plan.steps ?? []).filter((step) => step.id !== stepId) }));
+}
+
+export function logSession(itemId: string | null, minutes: number, start: Date) {
+  if (minutes < 1) return;
+  const state = read();
+  write({ ...state, sessions: [...state.sessions, { id: `focus-${start.getTime()}`, itemId, start: start.toISOString(), minutes: Math.round(minutes) }] });
+}
+
+export function markReminded(ids: string[]) {
+  if (!ids.length) return;
+  const state = read();
+  write({ ...state, reminded: [...new Set([...state.reminded, ...ids])].slice(-500) });
+}
+
+export function setPrefs(prefs: Partial<Prefs>) {
+  const state = read();
+  write({ ...state, prefs: { ...state.prefs, ...prefs } });
+}
+
+/** US-07: forget everything Aryon saved on this device. */
+export function resetAll() {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // Nothing saved, or storage blocked: the in-memory copy is cleared below.
+  }
+  current = EMPTY;
+  listeners.forEach((notify) => notify());
 }
