@@ -1,15 +1,16 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, GripVertical } from "lucide-react";
+import { motion } from "motion/react";
 import { useState } from "react";
-import type { DragEvent } from "react";
+import type { CSSProperties, DragEvent } from "react";
 import { dateField, formatTime, isSameDay } from "../../lib/dates.ts";
 import type { Item } from "../../lib/items.ts";
 import { sevenDaysFrom, weekLoad } from "../../lib/planner.ts";
 import { planDay, toggleStep } from "../../lib/store.ts";
 import { useApp } from "../ui/shell.tsx";
-import { daysLabel, daysUntil, taskType } from "../../lib/task-types.ts";
-import { Check, CourseTag, dragId, StatusPill, TYPE_ICON, TypeLabel } from "../ui/task.tsx";
+import { taskType } from "../../lib/task-types.ts";
+import { Check, courseLabel, dragId, StatusPill, TYPE_ICON, TypeLabel, useStatus } from "../ui/task.tsx";
 
 const DAY = 24 * 3_600_000;
 const short = (date: Date) => date.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
@@ -39,15 +40,20 @@ function useDrop(onDrop: (id: string) => void) {
   };
 }
 
-/** One task on the calendar, set as a card: title and time, course, status, days left, type. */
+/**
+ * One task on the calendar: title, course, type and time. The course colour
+ * runs down the left edge; status shows only when there is news (started or late).
+ */
 function Card({ item, kind, meta, grip }: { item: Item; kind: "due" | "planned" | "event" | "tray"; meta: string; grip?: boolean }) {
-  const { complete, reopen, openTask, activeId, now } = useApp();
+  const { complete, reopen, openTask, activeId, courseHue } = useApp();
   const movable = !item.done && kind !== "event";
-  const days = daysUntil(item, now);
+  const status = useStatus(item);
+  const hue = courseHue(item.course);
   const Icon = TYPE_ICON[taskType(item)];
   return (
     <li
-      className="wcard" data-kind={kind} data-done={item.done} data-active={activeId === item.id}
+      className="wcard" data-kind={kind} data-done={item.done} data-active={activeId === item.id} data-nohue={hue === null}
+      style={hue === null ? undefined : ({ "--hue": hue } as CSSProperties)}
       draggable={movable || undefined}
       onDragStart={movable ? (event) => dragId(event, item.id) : undefined}
     >
@@ -61,13 +67,12 @@ function Card({ item, kind, meta, grip }: { item: Item; kind: "due" | "planned" 
           <span className="ctitle">{item.title}</span>
         </button>
       </div>
-      <CourseTag course={item.course} />
-      {kind !== "event" && <StatusPill item={item} />}
-      <span className="wc-when">
-        {!item.done && kind !== "event" && <span className="wc-days" data-tone={days < 0 ? "late" : days <= 1 ? "urgent" : "calm"}>{daysLabel(days)}</span>}
+      <span className="sub-course" title={courseLabel(item.course)}>{courseLabel(item.course)}</span>
+      <div className="wc-foot">
+        <TypeLabel item={item} />
+        {(status === "in-progress" || status === "late") && <StatusPill item={item} />}
         <time className="wc-time">{meta}</time>
-      </span>
-      <span><TypeLabel item={item} /></span>
+      </div>
     </li>
   );
 }
@@ -101,7 +106,7 @@ function Day({ day, today, load }: { day: Date; today: Date; load: ReturnType<ty
               <Check done={step.done} label={step.title} onToggle={() => toggleStep(item.id, step.id)} />
               <span className="ctitle">{step.title}</span>
             </div>
-            <span className="course-tag"><CourseTag course={item.course} short /><span className="name">Step of {item.title}</span></span>
+            <span className="sub-course">Step of {item.title}</span>
           </li>
         ))}
       </ul>
@@ -114,13 +119,22 @@ function Day({ day, today, load }: { day: Date; today: Date; load: ReturnType<ty
 export default function Week() {
   const { state, now, ranked } = useApp();
   const [offset, setOffset] = useState(0);
-  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset * 7);
+  const [direction, setDirection] = useState(0);
+  const go = (to: number) => { setDirection(Math.sign(to - offset)); setOffset(to); };
+  // Weeks run Monday to Sunday, like a paper diary.
+  const monday = now.getDate() - ((now.getDay() + 6) % 7);
+  const start = new Date(now.getFullYear(), now.getMonth(), monday + offset * 7);
   const days = sevenDaysFrom(start);
   const loads = weekLoad(state.items, state.plans, days);
   const end = days[6];
+  const after = new Date(end.getFullYear(), end.getMonth(), end.getDate() + 1).getTime();
+  // To plan: soon-due work that is not already on this week's calendar.
   const tray = ranked
     .map((entry) => entry.item)
-    .filter((item) => !item.allDay && !state.plans[item.id]?.day && new Date(item.due).getTime() < now.getTime() + 30 * DAY);
+    .filter((item) => {
+      const due = new Date(item.due).getTime();
+      return !item.allDay && !state.plans[item.id]?.day && due < now.getTime() + 30 * DAY && (due < start.getTime() || due >= after);
+    });
   const { over, handlers } = useDrop((id) => planDay(id, null));
 
   return (
@@ -131,25 +145,29 @@ export default function Week() {
           <p className="range">{short(start)} – {short(end)}</p>
         </div>
         <div className="week-nav">
-          <button type="button" className="btn icon" onClick={() => setOffset((o) => o - 1)} aria-label="Previous week"><ChevronLeft size={18} /></button>
-          <button type="button" className="btn small" onClick={() => setOffset(0)} disabled={offset === 0}>Today</button>
-          <button type="button" className="btn icon" onClick={() => setOffset((o) => o + 1)} aria-label="Next week"><ChevronRight size={18} /></button>
+          <button type="button" className="btn icon" onClick={() => go(offset - 1)} aria-label="Previous week"><ChevronLeft size={18} /></button>
+          <button type="button" className="btn small" onClick={() => go(0)} disabled={offset === 0}>Today</button>
+          <button type="button" className="btn icon" onClick={() => go(offset + 1)} aria-label="Next week"><ChevronRight size={18} /></button>
         </div>
       </header>
       <div className="week-layout">
-        <div className="week-cal">
+        <motion.div
+          key={offset} className="week-cal"
+          initial={direction ? { opacity: 0, x: direction * 18 } : false} animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+        >
           <div className="week-days" aria-hidden="true">
             {days.map((day) => <span key={dateField(day)}>{day.toLocaleDateString("en-GB", { weekday: "short" })}</span>)}
           </div>
           <div className="week-grid">
           {days.map((day, i) => <Day key={dateField(day)} day={day} today={now} load={loads[i]} />)}
           </div>
-        </div>
+        </motion.div>
         <aside className="tray" aria-labelledby="tray-title">
           <h2 id="tray-title">To plan <span className="num" style={{ color: "var(--faint)" }}>{tray.length}</span></h2>
-          <p className="hint">Drag a task onto the day you’ll work on it. On a phone, open it and pick a day.</p>
+          <p className="hint">Due later. Drag a task onto the day you’ll work on it; on a phone, open it and pick a day.</p>
           <ul className="tray-box" data-over={over} {...handlers} aria-label="Unplanned tasks">
-            {tray.length === 0 && <li className="none" style={{ padding: "0.5rem", fontSize: "0.8125rem", color: "var(--faint)" }}>Everything due soon has a day.</li>}
+            {tray.length === 0 && <li className="none" style={{ padding: "0.5rem", fontSize: "0.8125rem", color: "var(--faint)" }}>Nothing else due in the next 30 days.</li>}
             {tray.slice(0, 12).map((item) => (
               <TrayItem key={item.id} item={item} />
             ))}

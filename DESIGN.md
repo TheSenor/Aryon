@@ -2,28 +2,28 @@
 name: Aryon
 description: Your Canvas deadlines, ranked and planned, in one calm place.
 colors:
-  paper: "light-dark(oklch(0.962 0.009 170), oklch(0.188 0.024 182))"
-  raised: "light-dark(oklch(0.992 0.004 170), oklch(0.224 0.027 182))"
-  sunken: "light-dark(oklch(0.948 0.01 170), oklch(0.162 0.021 182))"
-  shelf: "light-dark(oklch(0.935 0.013 172), oklch(0.205 0.026 182))"
-  rule: "light-dark(oklch(0.885 0.012 172), oklch(0.3 0.024 182))"
-  rule-strong: "light-dark(oklch(0.8 0.016 172), oklch(0.38 0.026 182))"
-  ink: "light-dark(oklch(0.235 0.03 185), oklch(0.945 0.01 170))"
-  quiet: "light-dark(oklch(0.46 0.026 182), oklch(0.76 0.02 175))"
-  faint: "light-dark(oklch(0.5 0.022 180), oklch(0.62 0.02 178))"
-  accent: "light-dark(oklch(0.46 0.13 258), oklch(0.74 0.115 252))"
-  accent-ink: "light-dark(oklch(0.985 0.01 258), oklch(0.18 0.04 258))"
-  accent-wash: "light-dark(oklch(0.93 0.035 255), oklch(0.29 0.055 255))"
-  green: "light-dark(oklch(0.5 0.095 172), oklch(0.76 0.1 170))"
-  green-wash: "light-dark(oklch(0.92 0.035 172), oklch(0.27 0.045 175))"
-  urgent: "light-dark(oklch(0.52 0.165 30), oklch(0.74 0.14 35))"
-  urgent-wash: "light-dark(oklch(0.94 0.03 30), oklch(0.27 0.05 30))"
-  soon: "light-dark(oklch(0.5 0.11 70), oklch(0.8 0.11 80))"
-  lamp: "light-dark(oklch(1 0 0 / 0.95), oklch(0.31 0.045 178 / 0.85))"
+  paper: "light-dark(oklch(0.975 0.004 210), oklch(0.165 0.008 230))"
+  raised: "light-dark(oklch(0.997 0.002 210), oklch(0.205 0.009 230))"
+  sunken: "light-dark(oklch(0.958 0.005 210), oklch(0.145 0.007 230))"
+  shelf: "light-dark(oklch(0.94 0.006 210), oklch(0.245 0.01 230))"
+  rule: "light-dark(oklch(0.9 0.006 210), oklch(0.28 0.01 230))"
+  rule-strong: "light-dark(oklch(0.82 0.008 210), oklch(0.37 0.012 230))"
+  ink: "light-dark(oklch(0.22 0.012 235), oklch(0.965 0.003 230))"
+  quiet: "light-dark(oklch(0.45 0.012 235), oklch(0.76 0.008 230))"
+  faint: "light-dark(oklch(0.5 0.01 235), oklch(0.62 0.008 230))"
+  accent: "light-dark(oklch(0.5 0.16 258), oklch(0.74 0.13 258))"
+  accent-fill: "light-dark(oklch(0.5 0.17 260), oklch(0.55 0.17 260))"
+  accent-ink: "oklch(0.99 0 0)"
+  accent-wash: "light-dark(oklch(0.94 0.03 258), oklch(0.29 0.065 258))"
+  green: "light-dark(oklch(0.5 0.1 172), oklch(0.76 0.12 172))"
+  green-wash: "light-dark(oklch(0.93 0.04 172), oklch(0.28 0.055 172))"
+  urgent: "light-dark(oklch(0.53 0.18 27), oklch(0.72 0.15 25))"
+  urgent-wash: "light-dark(oklch(0.95 0.03 27), oklch(0.28 0.06 25))"
+  soon: "light-dark(oklch(0.52 0.12 70), oklch(0.8 0.12 80))"
 typography:
   display:
     fontFamily: "Literata, Georgia, serif"
-    fontSize: "clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem)"
+    fontSize: "clamp(1.375rem, 1.15rem + 0.9vw, 1.75rem)"
     fontWeight: 500
     lineHeight: 1.2
     letterSpacing: "-0.02em"
@@ -154,24 +154,24 @@ Aryon is a quiet university reading room. One desk is lit for the task in hand; 
 
 Density is that of a working list, not a dashboard. Items are rows separated by 1px rules, never bordered cards; a course is a small coloured spine square and its name in words; the reason a task ranks where it does is a line of plain words joined by a middle dot, never a set of pills. Literata, a reading serif, is held back for the daily headline and a few one-line room titles (Focus, Import, "The desk is clear."), so it reads as a voice rather than a decoration.
 
-Light is the one atmospheric device. A soft radial "lamp pool" with a fine grain sits behind the task on the desk, behind the Focus room and behind the Import screen. When today's work is finished the lamp turns down and the desk says so. Motion is short, eased and always tied to a change of state; with reduced motion it stops.
+There is no atmospheric lighting. The one task on the desk is a raised surface with a soft shadow, and everything else sits flat on the paper. When today's work is finished the desk drops its surface and says so. Motion is short, eased and always tied to a change of state; with reduced motion it stops.
 
 **Key Characteristics:**
-- Reading-room green shell in both modes, buckram blue as the single accent.
+- Cool, near-neutral grey rooms in both modes, buckram blue as the single accent.
 - Hairline catalogue rows (1px `rule`) instead of cards; no row has its own border box.
 - A right-aligned mono date-due slip on every task row.
 - Course identity as a 7px spine square in the course hue plus the course name; no emoji.
 - Reasons set as plain words joined by " · ", coloured only by tone.
 - Literata only for the daily headline and one-line room titles.
-- The lamp pool (radial light plus grain) marks the one place to look; it dims when the work is done.
+- The desk is the one raised surface on Today; it flattens when the work is done.
 - Keyboard first: Ctrl/Cmd+K palette, single-key views, visible key hints on hover.
 
 ## Colors
 
-A cool, low-chroma green-grey room with one saturated blue, and three state colours that only appear when something is done, close or late.
+A cool, near-neutral grey room with one saturated blue, and three state colours that only appear when something is done, close or late.
 
 ### Primary
-- **Buckram Blue** (`accent`): the only accent. Primary buttons, the selected nav icon and active phone tab, today's number in the Week view, the focus ring, the caret and native `accent-color`, the "plan" reason tone, the "Yours" mark, the Focus timer ring during focus, and the Highlight band under the task named in the headline (at 42% mix). Its paired text colour is **Buckram Ink** (`accent-ink`).
+- **Buckram Blue** (`accent`): the only accent. Primary buttons, the selected nav icon and active phone tab, today's number in the Week view, the focus ring, the caret and native `accent-color`, the "plan" reason tone, the "Yours" mark, the Focus timer ring during focus. Primary buttons, the switch and the timer ring use the deeper **Buckram Fill** (`accent-fill`) so white text (`accent-ink`) reads on it in both themes.
 - **Buckram Wash** (`accent-wash`): a pale tint of the accent for the selected row (the task open in the panel), a day or tray under a drag, planned chips in the Week view, text selection and the 3px input focus halo.
 
 ### Secondary
@@ -188,7 +188,7 @@ A cool, low-chroma green-grey room with one saturated blue, and three state colo
 - **Shelf** (`shelf`): hover and the current nav item.
 - **Hairline** (`rule`): every row separator, section underline and panel edge. **Strong Hairline** (`rule-strong`) is for control borders, unchecked checks, kbd keys and scrollbars.
 - **Ink** (`ink`), **Quiet** (`quiet`), **Faint** (`faint`): primary text, secondary text (sub-lines, labels, datelines), tertiary text (counts, placeholders, done titles).
-- **Lamp** (`lamp`): the centre of the lamp pool; white at 95% by day, a lifted marine green at 85% by night. It fades to `lamp-edge` (the same colour at 0 alpha). The phone top bar and tab bar use `bar`, which is `paper` at 92% alpha with a 10px backdrop blur.
+- The phone top bar and tab bar use `bar`, which is `paper` at 88% alpha with a 10px backdrop blur.
 
 ### Named Rules
 **The One Blue Rule.** Buckram blue is the only accent. If a second element on a screen wants to be blue, one of them is wrong.
@@ -206,7 +206,7 @@ A cool, low-chroma green-grey room with one saturated blue, and three state colo
 **Character:** Geist is the room's clear, neutral signage; Geist Mono is the date stamp; Literata is the one reading voice that speaks a sentence a day.
 
 ### Hierarchy
-- **Display** (Literata 500, clamp(1.5rem → 2.125rem), 1.2, -0.02em, max 30ch): the Today briefing headline only. Room titles share the family at their own sizes: the Import title (clamp 1.75rem → 2.5rem, 1.15), the Focus task title (clamp 1.375rem → 1.875rem, 1.25), the cleared-desk line (1.25rem, 1.4) and the wordmark (600, 1.0625rem).
+- **Display** (Literata 500, clamp(1.375rem → 1.75rem), 1.25, -0.02em, max 34ch): the Today briefing headline only. Room titles share the family at their own sizes: the Import title (clamp 1.75rem → 2.5rem, 1.15), the Focus task title (clamp 1.375rem → 1.875rem, 1.25), the cleared-desk line (1.25rem, 1.4) and the wordmark (500, 1.0625rem).
 - **Headline** (Geist 600, 1.375rem, -0.02em): page titles on Week, Courses and Settings.
 - **Title** (Geist 600, 1.25rem, 1.3, -0.02em): the task on the desk and the task panel heading.
 - **Body** (Geist 400, 0.9375rem, 1.5): everything else. Row titles are 500. Long text (Canvas briefs) runs at 1.6 with a 65ch measure.
@@ -234,20 +234,17 @@ A single reading column with a fixed sidebar on wide screens.
 
 ## Elevation & Depth
 
-The room is flat. Depth comes from tone (`sunken` sidebar and Focus room under `raised` controls) and from light (the lamp pool), not from shadows. Shadows appear only on things that float above the page: the task panel, popovers, the command palette and toasts. All shadows are tinted toward the room's green-blue, never neutral black.
+The room is flat. Depth comes from tone (`sunken` sidebar and Focus room under `raised` controls) not from shadows. Shadows appear on things that float above the page (the task panel, popovers, the command palette, toasts) and, softly, on the desk. Shadows use a cool near-neutral, never pure black.
 
 ### Shadow Vocabulary
 - **Panel** (`box-shadow: 0 1px 2px oklch(0.2 0.03 190 / 0.06), 0 12px 32px -8px oklch(0.2 0.03 190 / 0.18)`): the side panel at ≥1024px.
 - **Pop** (`box-shadow: 0 2px 4px oklch(0.2 0.03 190 / 0.08), 0 24px 48px -12px oklch(0.15 0.03 190 / 0.32)`): the bottom sheet, command palette, alerts popover and toasts.
 - **Pressed segment** (`box-shadow: 0 1px 2px oklch(0.2 0.03 190 / 0.12)`): the selected option in a segmented control, and the switch knob.
 
-### The Lamp Pool
-A radial gradient from `lamp` to `lamp-edge`, overlaid with a fine SVG fractal-noise grain (4.5% alpha) so it reads as light rather than rings. On Today it sits behind the desk (60% × 75% ellipse at 30% 45%, masked to fade out); in Focus it fills the room (42rem × 32rem at 50% 42%); on Import it sits behind the start card. When today's work is done, the Today lamp animates to 0.3 opacity (1200ms after a 200ms delay) and the desk reads "The desk is clear." In Focus the lamp drops to 0.35 while the timer is paused or the task is finished.
-
 ### Named Rules
-**The Flat Room Rule.** Nothing on the page casts a shadow. Only overlays that sit above the page do.
+**The Flat Room Rule.** Nothing on the page casts a shadow except the desk. Overlays that sit above the page do.
 
-**The One Lamp Rule.** One lamp pool per view, behind the one thing to look at. The rest of the room is unlit, and rows below the desk drop to 86% ink.
+**The One Desk Rule.** One raised surface per view on Today: the task to do now. Rows below it stay at full ink.
 
 ## Shapes
 
@@ -290,25 +287,25 @@ A 1.375rem circle with a 1.5px `rule-strong` border on `raised`, with a 2.75rem 
 A 7px spine square in `oklch(0.62 0.12 <hue>)` followed by the course name in `quiet` (max 18ch, ellipsis). The hue comes from `lib/course-identity.ts` by the course's import order; courses without a hue and "No course" get a `rule-strong` spine. The short form (palette) shows the spine only.
 
 ### Type Label
-The kind of work, from `lib/task-types.ts`: Exam, Presentation, Project or Assignment. The title suggests it (English and Spanish words, a Canvas quiz is always an exam) and the student can change it in the task panel. Set as a filled tag, 4px radius, 0.75rem 500, padding 0.05rem 0.4rem. Each type has one hue `--h` (exam 27, presentation 58, project 340, assignment 228); the background is `light-dark(oklch(0.925 0.05 h), oklch(0.4 0.085 h))` and the text `light-dark(oklch(0.4 0.13 h), oklch(0.95 0.03 h))`, at least 6.7:1 in both themes. It sits after the course in every row, on the desk, in Week cards and in the panel's Marks.
+The kind of work, from `lib/task-types.ts`: Exam, Presentation, Project or Assignment. The title suggests it (English and Spanish words, a Canvas quiz is always an exam) and the student can change it in the task panel. Set as a filled tag, 4px radius, 0.75rem 500, padding 0.05rem 0.4rem. Each type has one hue `--h` (exam 12, presentation 58, project 340, assignment 238); the background is `light-dark(oklch(0.95 0.035 h), oklch(0.3 0.06 h))` and the text `light-dark(oklch(0.45 0.13 h), oklch(0.86 0.09 h))`. It sits after the course in every row, on the desk and in Week cards; the panel shows it as its Type control.
 
 ### Status Pill
-Where the work stands: Not started, In progress (a step ticked off or focus time logged), Done or Late. A fully rounded pill with a 6px dot in the text colour, 0.75rem 500. Not started is grey-green (`oklch(0.905 0.01 175)` / `oklch(0.33 0.014 180)` with `quiet` text); In progress uses `accent-wash` and `accent`, Done `green-wash` and `green`, Late `urgent-wash` and `urgent`. Shown on Week cards and in the task panel.
+Where the work stands: Not started, In progress (a step ticked off or focus time logged), Done or Late. A fully rounded pill with a 6px dot in the text colour, 0.75rem 500. Not started is `shelf` with `quiet` text; In progress uses `accent-wash` and `accent`, Done `green-wash` and `green`, Late `urgent-wash` and `urgent`. Shown in the task panel, and on Week cards only when a task is in progress or late.
 
 ### Week Card
-Week is a seven-column calendar in one bordered grid (`rule`, 8px radius), weekday names above it, the date number at the top right of each day and today's number in an `accent` circle; past days are tinted `sunken`. Each task is a raised card (`raised`, 1px `rule`, 8px radius, padding 0.55rem 0.6rem) with the same facts in the same order: check and title (600, up to three lines), course tag in `ink`, status pill, days left with the time in mono 0.6875rem on the right, type label. Planned work has a dashed accent border; all-day events and steps sit flat without a background. Columns keep at least 9rem and the week scrolls sideways when the panel narrows it. On phones the days stack and the cards run full width.
+Week is a Monday-to-Sunday calendar in one bordered grid (`rule`, 8px radius), weekday names above it, the date number at the top right of each day and today's number in an `accent` circle; past days are tinted `sunken` and today has a faint `accent-wash`. Each task is a compact card (`raised`, 1px `rule`, 8px radius) with the course hue as a 3px inner edge on the left: check and title (500, up to two lines), the course name in `quiet`, then the type label, a status pill only when in progress or late, and the time on the right in tabular sans. Planned work has a dashed border; events and steps sit flat. Cards press to 98.5%. Switching weeks slides the grid 18px in the direction of travel. The To plan tray lists only work due outside the visible week. On phones the days stack and the cards run full width.
 
 ### Reasons
 Why a task ranks where it does, as a single line of plain words in 500 weight, 0.8125rem, joined by a `faint` middle dot with 0.4rem either side. Words take their tone colour: `urgent`, `soon`, `accent` for a plan, otherwise `quiet`. No backgrounds, borders or pills.
 
 ### The Desk
-The first task of the day on Today, under the lamp pool: a circular check, the title at Title size (opens the panel), course, slip and marks in a meta line, the reasons line, then Start focus (primary) and Details and steps (default). It swaps with a short rise (260ms). When today's work is done it becomes the clear desk: a Literata line ("The desk is clear. Today's work is done.") and a link to get ahead on the next task, while the lamp dims.
+The first task of the day on Today, on a raised surface (`raised`, 1px `rule`, 12px radius, a soft shadow): a circular check, the title at Title size (opens the panel), course, slip and marks in a meta line, the reasons line, then Start focus (primary) and Details and steps (default). It swaps with a short rise (220ms in, 120ms out). When today's work is done it becomes the clear desk: the surface fades to flat over 600ms, with a Literata line ("The desk is clear. Today's work is done.") and a link to get ahead on the next task.
 
 ### Briefing
-A mono dateline (the real date and a greeting), the Literata headline, and up to a few `quiet` lines each led by a 14px icon. When the headline names the desk task, a Highlight band (the accent at 42%, 0.32em tall, at 88% of the line) draws under its words once, 700ms after a 250ms delay, on every wrapped line.
+A mono dateline (the real date and a greeting), the Literata headline stating the situation only ("2 deadlines in the next 48 hours."), and up to a few `quiet` lines each led by a 14px icon. The desk below names the task, so the headline does not repeat it.
 
 ### Navigation
-- **Sidebar:** Literata wordmark with the lamp mark in `accent`; a search trigger with its Ctrl/Cmd K keys; five views (Today, Week, Focus, Courses, Settings) plus New task, each 2.125rem tall with a 17px Lucide icon, `quiet` text, and a kbd key hint that appears on hover or focus. The current view is `shelf` with `ink` text and an accent icon. Today carries a mono count of tasks due today. The foot holds sync status (dot plus "Canvas connected", "Sample data" or "Simulated Canvas data", and when it last updated), then refresh, alerts and theme icon buttons.
+- **Sidebar:** Literata wordmark with its mark in `accent`; a search trigger with its Ctrl/Cmd K keys; five views (Today, Week, Focus, Courses, Settings) plus New task, each 2.125rem tall with a 17px Lucide icon, `quiet` text, and a kbd key hint that appears on hover or focus. The current view is `shelf` with `ink` text and an accent icon. Today carries a mono count of tasks due today. The foot holds sync status (dot plus "Canvas connected", "Sample data" or "Simulated Canvas data", and when it last updated), then refresh, alerts and theme icon buttons.
 - **Phone:** top bar and tab bar as in Layout. The current tab is `accent`; others `faint`; labels 0.6875rem.
 - **Keyboard:** Ctrl/Cmd+K toggles the palette anywhere; outside text fields 1–5 open views, N adds a task, / searches, ? opens the shortcuts in Settings. Disabled in Focus.
 
@@ -325,7 +322,7 @@ A 22rem `raised` popover (12px, Pop shadow) beside the sidebar foot, or full wid
 One at a time, inverted: `ink` background, `paper` text, 10px radius, Pop shadow, centred above the tab bar (or the content column on desktop). An action button (Undo, Open) sits in a 16% paper tint. It stays 10 seconds and pauses while hovered or focused.
 
 ### Focus Room
-A full-screen `sunken` room under the lamp: a mono phase line and Leave focus (Esc) at the top; the task in Literata with its course and slip; the timer ring; Reset, Start/Pause (primary, with a Space key hint) and Skip; the task's steps; and a foot with today's and this task's focus minutes as Number Tickers that count to each new value in 600ms. Finishing the task says "The desk is clear." and dims the lamp.
+A full-screen `sunken` room: a mono phase line and Leave focus (Esc) at the top; the task in Literata with its course and slip; the timer ring; Reset, Start/Pause (primary, with a Space key hint) and Skip; the task's steps; and a foot with today's and this task's focus minutes as Number Tickers that count to each new value in 600ms. Finishing the task says "The desk is clear."
 
 ### Timer Ring
 The Focus clock itself: a 17rem (max 70vw) circle with a 3-unit `rule` track and an `accent` bar (round cap) that fills clockwise from the top; `green` during breaks. The clock sits inside in the Clock style with a `quiet` mono status below.
@@ -341,7 +338,7 @@ The theme toggle opens the new room as a circle growing from the pressed control
 
 ### Motion
 - **Easing:** `cubic-bezier(0.16, 1, 0.3, 1)` everywhere (`--ease-out`, and the same curve in Motion).
-- **Durations:** 150ms (`--fast`) for hover, border and colour; 220ms (`--base`) for panels, the palette, the switch, rows entering and leaving, and the check stroke; 260ms for the desk swap; 320ms for Settle (each view arrives from 35% opacity, 6px down and a 3px blur); 420ms for the theme reveal; 600ms for number tickers; 700ms for the Highlight band; 1200ms for the lamp turning down.
+- **Durations:** 150ms (`--fast`) for hover, border and colour; 220ms (`--base`) for panels, the palette, the switch, rows entering and leaving, and the check stroke; 220ms for the desk swap and a week change; 180ms for Settle (each view arrives from 60% opacity and 4px down, no blur); a spring (stiffness 420, damping 40) for the phone sheet, which slides up from the bottom and closes when pulled down by its handle; 320ms between ticking a check and the task leaving, so the tick is seen; 420ms for the theme reveal; 600ms for number tickers.
 - **Reduced motion:** Motion runs with `reducedMotion="user"`; the check, Settle and the panel switch to opacity-only or no animation; the theme switch is instant; and a global rule cuts every CSS animation and transition to 0.01ms.
 
 ## Do's and Don'ts
@@ -353,7 +350,7 @@ The theme toggle opens the new room as a circle growing from the pressed control
 - **Do** show course identity as the 7px spine square in the course hue plus the course name.
 - **Do** set reasons as plain words joined by " · ", coloured only by their tone.
 - **Do** reserve Literata for the daily headline and one-line room titles.
-- **Do** put the lamp pool behind the one thing to look at, and dim it when the work is done.
+- **Do** keep the desk the only raised surface on Today, and flatten it when the work is done.
 - **Do** keep every token as a `light-dark()` pair in `app/globals.css`, and pair every animation with a reduced-motion path.
 - **Do** use Lucide icons at 13–20px, always next to words or with an accessible label.
 
@@ -364,8 +361,8 @@ The theme toggle opens the new room as a circle growing from the pressed control
 - **Don't** add a second accent colour, or use red for anything but late and due within a day.
 - **Don't** use uppercase or letter-spaced labels, or a small label above a heading that only names the section.
 - **Don't** add progress bars, gauges or rings beyond the course progress hairline, the absence meter and the Focus timer ring.
-- **Don't** give page content a shadow; depth on the page is tone and lamp light.
-- **Don't** use cream or warm paper for the light room; it is a cool green-grey.
+- **Don't** give page content a shadow other than the desk; depth on the page is tone.
+- **Don't** use cream or warm paper for the light room, or a tinted green-teal dark room; both are cool near-neutral greys.
 - **Don't** add Tailwind or shadcn; components borrowed from Magic UI are rebuilt in the project's CSS and Motion.
 
 ### Recorded deviations

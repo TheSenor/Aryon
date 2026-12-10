@@ -123,7 +123,7 @@ function Focus() {
   const onTask = item ? focusMinutesFor(state.sessions, item.id) : 0;
 
   return (
-    <div className="focus-room" data-lamp={cleared || !running ? "low" : "high"}>
+    <div className="focus-room">
       <div className="focus-top">
         <span className="phase">{phase === "focus" ? "Focus" : "Break"} · {Math.round(total / 60)} min</span>
         <button type="button" className="btn ghost" onClick={leave}><X size={16} aria-hidden="true" />Leave focus <kbd>Esc</kbd></button>
@@ -148,7 +148,7 @@ function Focus() {
             <h1>Nothing to focus on. Enjoy the quiet.</h1>
           )}
           <label className="visually-hidden" htmlFor="focus-item">Task to focus on</label>
-          <select id="focus-item" className="input" style={{ width: "auto" }} value={itemId ?? ""} onChange={(e) => { logElapsed(); setCleared(false); setItemId(e.currentTarget.value || null); }}>
+          <select id="focus-item" className="input" value={itemId ?? ""} onChange={(e) => { logElapsed(); setCleared(false); setItemId(e.currentTarget.value || null); }}>
             <option value="">No particular task</option>
             {ranked.map(({ item: option }) => <option key={option.id} value={option.id}>{option.title}</option>)}
           </select>

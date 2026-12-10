@@ -1,7 +1,7 @@
 "use client";
 
 import { ExternalLink, Pencil, Timer, Trash2, X } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useDragControls, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -59,6 +59,7 @@ export function TaskPanel({ item }: { item: Item }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [closeTask]);
 
+  const drag = useDragControls();
   const dueDay = dateField(new Date(item.due));
   const planOptions = [...new Set([...days.filter((d) => d <= dueDay), ...(plan.day ? [plan.day] : [])])].sort();
 
@@ -67,12 +68,16 @@ export function TaskPanel({ item }: { item: Item }) {
       <motion.div className="scrim mobile-only" onClick={closeTask} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
       <motion.aside
         className="panel" role="dialog" aria-modal={!wide} aria-labelledby="panel-title"
-        initial={reduce ? { opacity: 0 } : wide ? { x: 24, opacity: 0 } : { y: 40, opacity: 0 }}
+        initial={reduce ? { opacity: 0 } : wide ? { x: 24, opacity: 0 } : { y: "100%" }}
         animate={{ x: 0, y: 0, opacity: 1 }}
-        exit={reduce ? { opacity: 0 } : wide ? { x: 24, opacity: 0 } : { y: 40, opacity: 0 }}
-        transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+        exit={reduce ? { opacity: 0 } : wide ? { x: 24, opacity: 0, transition: { duration: 0.16 } } : { y: "100%", transition: { duration: 0.22, ease: [0.4, 0, 1, 1] } }}
+        transition={wide || reduce ? { duration: 0.22, ease: [0.16, 1, 0.3, 1] } : { type: "spring", stiffness: 420, damping: 40 }}
+        // Phones: pull the sheet down by its handle to close it.
+        drag={wide ? false : "y"} dragListener={false} dragControls={drag}
+        dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.7 }}
+        onDragEnd={(_, info) => { if (info.offset.y > 110 || info.velocity.y > 500) closeTask(); }}
       >
-        <div className="panel-head">
+        <div className="panel-head" onPointerDown={(event) => { if (!wide) drag.start(event); }}>
           {item.url && (
             <a className="btn ghost small" href={item.url} target="_blank" rel="noreferrer">
               <ExternalLink size={14} aria-hidden="true" />Open in Canvas
@@ -111,7 +116,7 @@ export function TaskPanel({ item }: { item: Item }) {
                 </select>
               </dd>
               {minutes > 0 && <><dt>Focus time</dt><dd className="num">{minutes} min</dd></>}
-              <dt>Marks</dt><dd style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}><Marks item={item} />{item.source === "canvas" && !item.brief && !item.instructions && <span className="tag">Canvas sent no details</span>}</dd>
+              <dt>Marks</dt><dd style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}><Marks item={item} hideType />{item.source === "canvas" && !item.brief && !item.instructions && <span className="tag">Canvas sent no details</span>}</dd>
             </dl>
           )}
 

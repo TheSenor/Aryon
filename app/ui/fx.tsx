@@ -61,15 +61,15 @@ export function TimerRing({ progress, phase, children }: { progress: number; pha
   );
 }
 
-/** Magic UI "Blur Fade", softened: content is already visible and settles in, once per view. */
+/** Magic UI "Blur Fade", without the blur: content is already visible and settles in, once per view. */
 export function Settle({ children, id }: { children: ReactNode; id: string }) {
   const reduce = useReducedMotion();
   return (
     <motion.div
       key={id}
-      initial={reduce ? false : { opacity: 0.35, y: 6, filter: "blur(3px)" }}
-      animate={{ opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none", transform: "none" } }}
-      transition={{ duration: 0.32, ease: EASE }}
+      initial={reduce ? false : { opacity: 0.6, y: 4 }}
+      animate={{ opacity: 1, y: 0, transitionEnd: { transform: "none" } }}
+      transition={{ duration: 0.18, ease: EASE }}
     >
       {children}
     </motion.div>

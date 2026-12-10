@@ -10,7 +10,6 @@ import { dailyBriefing, suggestStudyDays, stepProgress } from "../lib/planner.ts
 import { dateField } from "../lib/dates.ts";
 import { dueTime } from "../lib/items.ts";
 import { addSteps } from "../lib/store.ts";
-import { Highlight } from "./ui/fx.tsx";
 import { useApp } from "./ui/shell.tsx";
 import { Check, CourseTag, Marks, Reasons, Slip, TaskRow } from "./ui/task.tsx";
 
@@ -35,19 +34,15 @@ export default function Today() {
   if (todays.length) hadTodays.current = true;
   const cleared = ranked.length === 0 || (hadTodays.current && todays.length === 0);
   const first = cleared ? undefined : (todays[0] ?? ranked[0]);
-  const rest = ranked.filter((entry) => entry !== first);
-  const shown = showAll ? rest : rest.slice(0, 7);
   const exams = upcomingExams(open, now.getTime()).slice(0, 4);
+  // Exams have their own section below, so they are not listed twice.
+  const examIds = new Set(exams.map(({ item }) => item.id));
+  const rest = ranked.filter((entry) => entry !== first && !examIds.has(entry.item.id));
+  const shown = showAll ? rest : rest.slice(0, 7);
   const week = 7 * 24 * 3_600_000;
   const completed = state.items.filter((item) => item.done && Math.abs(new Date(item.due).getTime() - now.getTime()) < week);
 
-  // Put the marker stroke under the task the headline names.
-  const headline = first && briefing.headline.includes(first.item.title)
-    ? (() => {
-        const [before, after] = briefing.headline.split(first.item.title);
-        return <>{before}<Highlight>{first.item.title}</Highlight>{after}</>;
-      })()
-    : briefing.headline;
+  const headline = briefing.headline;
 
   function planStudy(examId: string) {
     const exam = open.find((item) => item.id === examId);
@@ -75,12 +70,13 @@ export default function Today() {
         )}
       </header>
 
-      <AnimatePresence mode="wait" initial={false}>
+      <AnimatePresence mode="popLayout" initial={false}>
         {first ? (
           <motion.section
             key={first.item.id} className="desk" aria-label="On your desk"
-            initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0, y: 10, scale: 0.99 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.12 } }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
           >
             <div className="desk-task">
               <Check item={first.item} done={false} onToggle={() => complete(first.item)} />
@@ -117,9 +113,9 @@ export default function Today() {
               {shown.map(({ item, reasons }) => (
                 <motion.li
                   key={item.id} layout="position"
-                  initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}
+                  initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, x: 12, transition: { duration: 0.16 } }}
                   transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                  style={{ overflow: "hidden" }}
                 >
                   <TaskRow item={item} reason={reasons[1]} />
                 </motion.li>

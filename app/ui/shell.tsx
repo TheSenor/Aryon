@@ -169,6 +169,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <MotionConfig reducedMotion="user">
       <Data value={value}>
         <div className="app" data-panel={active ? "open" : "closed"}>
+          {!focusRoom && <a className="skip-link" href="#main">Skip to content</a>}
           {!focusRoom && (
             <>
               <Sidebar path={path} dueToday={dueToday} alertCount={list.length} openAlerts={() => setAlertsOpen((o) => !o)} />

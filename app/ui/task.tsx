@@ -3,6 +3,7 @@
 import { BookOpen, FileText, FolderKanban, GraduationCap, ListChecks, PenLine, Presentation } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, DragEvent } from "react";
 import { formatDue } from "../../lib/dates.ts";
 import { dueTime } from "../../lib/items.ts";
@@ -14,23 +15,39 @@ import type { TaskStatus, TaskType } from "../../lib/task-types.ts";
 import { useApp } from "./shell.tsx";
 
 export const NO_COURSE = "Other";
-export const courseLabel = (course: string) => (course === NO_COURSE || !course ? "No course" : course);
+/** The course name as a student says it: without Canvas's section and term code ("-BAR/26-27"). */
+export const courseLabel = (course: string) =>
+  course === NO_COURSE || !course ? "No course" : course.replace(/\s*[-–]\s*[A-Z]{2,6}\/\d{2}-\d{2}$/, "") || course;
 
-/** A circular check, Things-style. The stroke draws itself when the task is done. */
+/**
+ * A circular check, Things-style. Ticking it fills and draws the tick first,
+ * then the task leaves the list, so the student sees it land.
+ */
 export function Check({ item, done, onToggle, label }: { item?: Item; done: boolean; onToggle: () => void; label?: string }) {
   const reduce = useReducedMotion();
   const name = label ?? item?.title ?? "task";
+  const [pending, setPending] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => setPending(false), [done]);
+  const shown = done || pending;
   return (
     <button
-      type="button" className="check" aria-pressed={done}
+      type="button" className="check" aria-pressed={shown}
       aria-label={done ? `Mark “${name}” not done` : `Mark “${name}” done`}
-      onClick={(event) => { event.stopPropagation(); onToggle(); }}
+      onClick={(event) => {
+        event.stopPropagation();
+        if (pending) return;
+        if (done || reduce) { onToggle(); return; }
+        setPending(true);
+        timer.current = setTimeout(onToggle, 320);
+      }}
     >
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <motion.path
           d="M3.5 8.5 L6.6 11.4 L12.5 4.8"
           initial={false}
-          animate={{ pathLength: done ? 1 : 0, opacity: done ? 1 : 0 }}
+          animate={{ pathLength: shown ? 1 : 0, opacity: shown ? 1 : 0 }}
           transition={{ duration: reduce ? 0 : 0.22, ease: [0.16, 1, 0.3, 1] }}
         />
       </svg>
@@ -116,13 +133,14 @@ export function StatusPill({ item }: { item: Item }) {
   return <span className="status" data-status={status}>{STATUS_LABEL[status]}</span>;
 }
 
-export function Marks({ item }: { item: Item }) {
+/** The marks on a task. `compact` (list rows) keeps only the type and step progress. */
+export function Marks({ item, hideType, compact }: { item: Item; hideType?: boolean; compact?: boolean }) {
   return (
     <>
-      <TypeLabel item={item} />
+      {!hideType && <TypeLabel item={item} />}
       <StepCount item={item} />
-      {item.source === "manual" && <span className="tag mine"><PenLine size={13} aria-hidden="true" />Yours</span>}
-      {item.source === "canvas" && (item.brief || item.instructions) && <span className="tag"><BookOpen size={13} aria-hidden="true" />Brief</span>}
+      {!compact && item.source === "manual" && <span className="tag mine"><PenLine size={13} aria-hidden="true" />Yours</span>}
+      {!compact && item.source === "canvas" && (item.brief || item.instructions) && <span className="tag"><BookOpen size={13} aria-hidden="true" />Brief</span>}
     </>
   );
 }
@@ -147,7 +165,7 @@ export function TaskRow({ item, reason, hideCourse, draggable }: { item: Item; r
         <span className="sub">
           {!hideCourse && <CourseTag course={item.course} />}
           {reason && <span>{reason.label}</span>}
-          <Marks item={item} />
+          <Marks item={item} compact />
         </span>
       </button>
       <Slip item={item} />

@@ -140,9 +140,9 @@ export function dailyBriefing(items: Item[], plans: Plans, now: Date, focusMinut
 
   let headline: string;
   if (!first) headline = "Nothing is due. Your week is clear.";
-  else if (overdue.length) headline = `${plural(overdue.length, "task")} overdue. Start with ${first.item.title}.`;
-  else if (next48.length) headline = `${plural(next48.length, "deadline")} in the next 48 hours. Start with ${first.item.title}.`;
-  else headline = `A lighter stretch. Get ahead on ${first.item.title}.`;
+  else if (overdue.length) headline = `${plural(overdue.length, "task")} overdue. Clear those first.`;
+  else if (next48.length) headline = `${plural(next48.length, "deadline")} in the next 48 hours.`;
+  else headline = "A lighter stretch. A good time to get ahead.";
 
   const lines: string[] = [];
   const exams = open
@@ -151,7 +151,7 @@ export function dailyBriefing(items: Item[], plans: Plans, now: Date, focusMinut
   if (exams[0]) {
     const days = daysUntil(exams[0], t);
     const studied = (plans[exams[0].id]?.steps ?? []).length;
-    lines.push(`${exams[0].title} (${exams[0].course}) is ${days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`}${studied ? `, with ${plural(studied, "study session")} planned.` : ". No study time planned yet."}`);
+    lines.push(`${exams[0].title} (${exams[0].course.replace(/\s*[-–]\s*[A-Z]{2,6}\/\d{2}-\d{2}$/, "")}) is ${days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`}${studied ? `, with ${plural(studied, "study session")} planned.` : ". No study time planned yet."}`);
   }
   const week = weekLoad(open, plans, sevenDaysFrom(now));
   const heaviest = [...week].sort((a, b) => b.due.length - a.due.length)[0];

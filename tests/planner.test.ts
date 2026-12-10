@@ -61,7 +61,7 @@ test("study plan picks up to three light days before the exam, never the exam da
 test("the daily briefing states facts from the data", () => {
   const briefing = dailyBriefing([item("soon", "Problem set 4", at(0, 20)), item("exam", "Midterm quiz", at(4))], {}, now, 25);
   assert.equal(briefing.greeting, "Good morning");
-  assert.equal(briefing.headline, "1 deadline in the next 48 hours. Start with Problem set 4.");
+  assert.equal(briefing.headline, "1 deadline in the next 48 hours.");
   assert.ok(briefing.lines.some((line) => line.startsWith("Midterm quiz (Corporate Finance) is in 4 days")));
   assert.ok(briefing.lines.includes("25 minutes of focus so far today."));
   assert.equal(dailyBriefing([], {}, now).headline, "Nothing is due. Your week is clear.");

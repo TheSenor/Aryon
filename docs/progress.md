@@ -72,6 +72,8 @@ David approved these features for Sprint 2, and Cesar built them on the branch `
 | US-67: Task details panel | Cesar | Done | Brief, steps, the day you'll work on it, edit and delete for your own tasks, and a link to Canvas. |
 | US-68: Task types with coloured labels | Cesar | Done | Exam, Presentation, Project or Assignment, guessed from the title and changeable in the task details. |
 | US-69: Week as a calendar of cards | Cesar | Done | A card per task with course, status, days left and type label. |
+| US-70: Visual polish after critique | Cesar | Done | Neutral palette, flat desk, plain headline, compact Monday-start Week, no duplicate exams or tray items. |
+| US-71: Phone layout and motion | Cesar | Done | No sideways scroll on phones, swipe-to-close sheet, larger touch targets, tick shown before a task leaves. |
 
 The redesign also covers some older stories from the Later list: US-56, US-57, US-21, US-27, US-20, US-13 and US-07.
 
