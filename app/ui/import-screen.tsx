@@ -9,10 +9,10 @@ import { importFeed } from "../../lib/store.ts";
 export function ImportScreen({ canGoBack }: { canGoBack: boolean }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<string | false>(false);
 
   async function run(feed: string) {
-    setBusy(true);
+    setBusy(feed);
     setError(null);
     const problem = await importFeed(feed);
     setBusy(false);
@@ -47,8 +47,12 @@ export function ImportScreen({ canGoBack }: { canGoBack: boolean }) {
           </ol>
         </details>
         {error && <p id="import-error" className="error" role="alert">{error}</p>}
-        <button className="primary" disabled={busy}>{busy ? "Importing…" : "Import"}</button>
-        <button type="button" disabled={busy} onClick={() => run("sample")}>Try with sample data</button>
+        <button className="primary" disabled={!!busy}>{busy && busy !== "sample" && busy !== "canvas-api" ? "Importing…" : "Import"}</button>
+        <button type="button" disabled={!!busy} onClick={() => run("sample")}>Try with sample data</button>
+        <button type="button" disabled={!!busy} onClick={() => run("canvas-api")}>
+          {busy === "canvas-api" ? "Reading Canvas… (about 10 seconds)" : "Try the Canvas connection (test)"}
+        </button>
+        <p className="foot">The test adds grades and what you’ve handed in. It reads your own Canvas only on your computer, with a token in .env.local; otherwise it uses simulated data.</p>
       </form>
       {canGoBack && <p className="foot"><Link href="/">Back to Focus</Link></p>}
     </main>

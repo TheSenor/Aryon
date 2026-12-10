@@ -12,9 +12,19 @@ export type Item = {
   source: "canvas" | "manual";
   url: string | null;
   done: boolean;
+  /** Set when the Canvas API says it's a quiz. Titles are checked too (lib/exams.ts). */
+  kind?: "exam";
+  /** Canvas API only, and only once the teacher has released it (US-54). */
+  grade?: { score: number; outOf: number | null };
 };
 
-export type ImportedItem = Omit<Item, "source" | "done">;
+export type ImportedItem = Omit<Item, "source" | "done"> & {
+  /** Canvas API only: the student already handed it in, so it arrives as done. */
+  submitted?: boolean;
+};
+
+/** A course's current score in Canvas, as a percentage; null while the teacher hides it (US-54). */
+export type CourseGrade = { course: string; score: number | null };
 
 const clean = (text: string) => text.trim().replace(/\s+/g, " ").toLowerCase();
 
@@ -34,13 +44,16 @@ export function tidy(items: Item[]): Item[] {
   return [...unique.values()].sort((a, b) => dueTime(a) - dueTime(b) || a.title.localeCompare(b.title));
 }
 
-/** Replaces the Canvas items, keeping manual tasks and what was already marked done. */
+/**
+ * Replaces the Canvas items, keeping manual tasks and what was already marked
+ * done. Work Canvas says was handed in counts as done too.
+ */
 export function mergeImport(existing: Item[], imported: ImportedItem[]): Item[] {
   const done = new Set(existing.filter((item) => item.done).flatMap((item) => [item.id, sameItemKey(item)]));
-  const canvas = imported.map((item): Item => ({
+  const canvas = imported.map(({ submitted, ...item }): Item => ({
     ...item,
     source: "canvas",
-    done: done.has(item.id) || done.has(sameItemKey(item)),
+    done: !!submitted || done.has(item.id) || done.has(sameItemKey(item)),
   }));
   return tidy([...canvas, ...existing.filter((item) => item.source === "manual")]);
 }
