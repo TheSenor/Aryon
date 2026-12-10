@@ -11,14 +11,12 @@ import { addMyGrade, removeMyGrade } from "../../lib/store.ts";
 
 type Props = { course: string; graded: Item[]; mine: MyGrade[]; scaled: ScaledGrade[] };
 
-/**
- * US-44 and US-54: released Canvas grades, grades the student typed in, and
- * the course average of all of them.
- */
+/** US-44 and US-54: released Canvas grades and the student's own, with one average. */
 export function Grades({ course, graded, mine, scaled }: Props) {
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const average = courseAverage(scaled);
+  const count = scaled.length;
 
   function add(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -35,27 +33,38 @@ export function Grades({ course, graded, mine, scaled }: Props) {
     setAdding(false);
   }
 
+  if (count === 0 && !adding) {
+    return (
+      <section className="section-block" aria-label={`${course} grades`}>
+        <div className="section-head">
+          <h3>Grades</h3>
+          <button type="button" className="text-action" onClick={() => setAdding(true)}>Add a grade</button>
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <section className="grades">
-      <h3>Grades</h3>
-      {average !== null && (
-        <p className="average">Average <b>{formatPercent(average)}</b> from {scaled.length} {scaled.length === 1 ? "grade" : "grades"}</p>
-      )}
+    <section className="section-block" aria-label={`${course} grades`}>
+      <div className="section-head">
+        <h3>Grades</h3>
+        {average !== null && <span className="meta-note">Average {formatPercent(average)}</span>}
+      </div>
       <ul>
         {mine.map((grade) => (
-          <li key={grade.id} className="row graded">
+          <li key={grade.id} className="row grade-row">
             <div>
               <p className="name">{grade.title}</p>
-              <span className="due">Added by you · <button className="link" onClick={() => removeMyGrade(grade.id)}>Remove</button></span>
+              <p className="sub">Added by you · <button type="button" className="text-action" onClick={() => removeMyGrade(grade.id)}>Remove</button></p>
             </div>
             <p className="score">{formatScore(grade)}</p>
           </li>
         ))}
         {graded.map((item) => (
-          <li key={item.id} className="row graded">
+          <li key={item.id} className="row grade-row">
             <div>
               <p className="name">{item.title}</p>
-              <span className="due">{formatDue(item)}</span>
+              <p className="sub">{formatDue(item)}</p>
             </div>
             <p className="score">{formatScore(item.grade!)}</p>
           </li>
@@ -71,11 +80,11 @@ export function Grades({ course, graded, mine, scaled }: Props) {
           {error && <p className="error" role="alert">{error}</p>}
           <div className="actions">
             <button className="primary">Add grade</button>
-            <button type="button" onClick={() => { setAdding(false); setError(null); }}>Cancel</button>
+            <button type="button" className="text-action" onClick={() => { setAdding(false); setError(null); }}>Cancel</button>
           </div>
         </form>
       ) : (
-        <button type="button" className="add-grade" onClick={() => setAdding(true)}>Add a grade</button>
+        <button type="button" className="text-action" onClick={() => setAdding(true)}>Add a grade</button>
       )}
     </section>
   );

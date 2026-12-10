@@ -1,29 +1,28 @@
 import { formatPercent } from "../../lib/grades.ts";
 import type { CourseProgress } from "../../lib/progress.ts";
+import { Meter } from "./meter.tsx";
 
-/**
- * US-54: the course's current grade in Canvas. Nothing at all for a calendar
- * link, which carries no grades; a plain note while the teacher hides it.
- */
-export function CourseGradeLine({ grade }: { grade?: number | null }) {
-  if (grade === undefined) return null;
+/** US-51 and US-54: the course's progress and its Canvas grade, side by side, with no boxes. */
+export function CourseOverview({ course, progress, grade }: { course: string; progress?: CourseProgress; grade?: number | null }) {
+  if (!progress && grade === undefined) return null;
   return (
-    <p className="grade">
-      {grade === null ? <span className="course">Course grade not released yet</span> : <>Course grade <b>{formatPercent(grade)}</b></>}
-    </p>
-  );
-}
-
-/** US-51: a frosted card at the top of an open course, showing how much of it is done. */
-export function ProgressCard({ progress: { course, done, total, percent }, grade }: { progress: CourseProgress; grade?: number | null }) {
-  return (
-    <div className="progress-card">
-      <p className="percent">{percent}<span>%</span></p>
-      <div className="bar" role="progressbar" aria-label={`${course} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
-        <span style={{ width: `${percent}%` }} />
-      </div>
-      <p className="course">{done} of {total} {total === 1 ? "assignment" : "assignments"} completed</p>
-      <CourseGradeLine grade={grade} />
+    <div className="glance">
+      {progress && (
+        <div className="stat">
+          <p className="stat-label">Done</p>
+          <p className="stat-value">{progress.percent}<span>%</span></p>
+          <Meter value={progress.percent} label={`${course} progress`} />
+          <p className="stat-note">{progress.done} of {progress.total} {progress.total === 1 ? "assignment" : "assignments"}</p>
+        </div>
+      )}
+      {grade !== undefined && (
+        <div className="stat">
+          <p className="stat-label">Course grade</p>
+          {grade === null
+            ? <p className="stat-note">Not released yet</p>
+            : <p className="stat-value">{formatPercent(grade)}</p>}
+        </div>
+      )}
     </div>
   );
 }

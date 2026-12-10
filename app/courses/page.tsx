@@ -9,7 +9,7 @@ import { courseProgress } from "../../lib/progress.ts";
 import type { CourseProgress } from "../../lib/progress.ts";
 import { useStore } from "../../lib/store.ts";
 import { Absences } from "../ui/absences.tsx";
-import { CourseGradeLine, ProgressCard } from "../ui/course-progress.tsx";
+import { CourseOverview } from "../ui/course-progress.tsx";
 import { ItemRow } from "../ui/item-row.tsx";
 import { Grades } from "../ui/my-grades.tsx";
 import { useApp } from "../ui/shell.tsx";
@@ -57,13 +57,13 @@ function Course({ name, items, progress, grade, graded, mine, scaled, absence }:
         <h2>{name}</h2>
         <span>{upcoming.length} due</span>
       </summary>
-      {progress ? <ProgressCard progress={progress} grade={grade} /> : <CourseGradeLine grade={grade} />}
-      <ul>{upcoming.map((item) => <ItemRow key={item.id} item={item} hideCourse />)}</ul>
+      <CourseOverview course={name} progress={progress} grade={grade} />
+      {upcoming.length > 0 && <ul className="tasks">{upcoming.map((item) => <ItemRow key={item.id} item={item} hideCourse />)}</ul>}
       {past.length > 0 && (
-        <>
-          <h3>Past due, not marked done</h3>
+        <section className="section-block">
+          <div className="section-head"><h3>Past due, not marked done</h3></div>
           <ul>{past.map((item) => <ItemRow key={item.id} item={item} hideCourse />)}</ul>
-        </>
+        </section>
       )}
       <Grades course={name} graded={graded} mine={mine} scaled={scaled} />
       <Absences course={name} absence={absence} />
