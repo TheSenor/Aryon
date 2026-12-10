@@ -9,9 +9,11 @@ import { focusMinutesFor } from "../../lib/alerts.ts";
 import { dateField, formatDue } from "../../lib/dates.ts";
 import type { Item } from "../../lib/items.ts";
 import { scoreItem, sevenDaysFrom, stepProgress } from "../../lib/planner.ts";
-import { addStep, deleteTask, editTask, planDay, removeStep, toggleStep } from "../../lib/store.ts";
+import { addStep, deleteTask, editTask, planDay, removeStep, setType, toggleStep } from "../../lib/store.ts";
+import { TASK_TYPES, taskType } from "../../lib/task-types.ts";
+import type { TaskType } from "../../lib/task-types.ts";
 import { useApp, useWide } from "./shell.tsx";
-import { Check, CourseTag, Marks, Reasons, courseLabel } from "./task.tsx";
+import { Check, CourseTag, Marks, Reasons, StatusPill, courseLabel } from "./task.tsx";
 
 const dayLabel = (key: string) => {
   const [y, m, d] = key.split("-").map(Number);
@@ -93,6 +95,13 @@ export function TaskPanel({ item }: { item: Item }) {
             <dl className="facts">
               <dt>Source</dt><dd>{item.source === "manual" ? "Added by you" : "Canvas"}</dd>
               <dt>Course</dt><dd><CourseTag course={item.course} /></dd>
+              <dt><label htmlFor="task-type">Type</label></dt>
+              <dd>
+                <select id="task-type" className="input" value={taskType(item)} onChange={(e) => setType(item.id, e.currentTarget.value as TaskType)}>
+                  {TASK_TYPES.map((type) => <option key={type.value} value={type.value}>{type.label}</option>)}
+                </select>
+              </dd>
+              <dt>Status</dt><dd><StatusPill item={item} /></dd>
               <dt>Due</dt><dd><time dateTime={item.due}>{formatDue(item)}</time></dd>
               <dt><label htmlFor="plan-day">Work on it</label></dt>
               <dd>

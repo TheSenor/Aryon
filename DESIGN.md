@@ -284,10 +284,19 @@ The unit of every list: check, title and course, the reason it ranks here, the d
 A right-aligned column, min 5.5rem: the due date in Geist Mono 0.8125rem `ink`, and below it "how soon" in the student's words (0.75rem `quiet`), or "All day" or "Done". Tone `urgent` turns both lines red; tone `soon` turns the second line ochre.
 
 ### Check
-A 1.375rem circle with a 1.5px `rule-strong` border on `raised`, with a 2.75rem invisible hit area. Hover turns the border green; pressing scales to 0.9. Done fills `green` and draws a tick stroke in `paper` (Motion pathLength, 220ms). Smaller 1.125rem checks are used for steps and Week chips.
+A 1.375rem circle with a 1.5px `rule-strong` border on `raised`, with a 2.75rem invisible hit area. Hover turns the border green; pressing scales to 0.9. Done fills `green` and draws a tick stroke in `paper` (Motion pathLength, 220ms). Smaller 1.125rem checks are used for steps and Week cards.
 
 ### Course Tag
 A 7px spine square in `oklch(0.62 0.12 <hue>)` followed by the course name in `quiet` (max 18ch, ellipsis). The hue comes from `lib/course-identity.ts` by the course's import order; courses without a hue and "No course" get a `rule-strong` spine. The short form (palette) shows the spine only.
+
+### Type Label
+The kind of work, from `lib/task-types.ts`: Exam, Presentation, Project or Assignment. The title suggests it (English and Spanish words, a Canvas quiz is always an exam) and the student can change it in the task panel. Set as a filled tag, 4px radius, 0.75rem 500, padding 0.05rem 0.4rem. Each type has one hue `--h` (exam 27, presentation 58, project 340, assignment 228); the background is `light-dark(oklch(0.925 0.05 h), oklch(0.4 0.085 h))` and the text `light-dark(oklch(0.4 0.13 h), oklch(0.95 0.03 h))`, at least 6.7:1 in both themes. It sits after the course in every row, on the desk, in Week cards and in the panel's Marks.
+
+### Status Pill
+Where the work stands: Not started, In progress (a step ticked off or focus time logged), Done or Late. A fully rounded pill with a 6px dot in the text colour, 0.75rem 500. Not started is grey-green (`oklch(0.905 0.01 175)` / `oklch(0.33 0.014 180)` with `quiet` text); In progress uses `accent-wash` and `accent`, Done `green-wash` and `green`, Late `urgent-wash` and `urgent`. Shown on Week cards and in the task panel.
+
+### Week Card
+Week is a seven-column calendar in one bordered grid (`rule`, 8px radius), weekday names above it, the date number at the top right of each day and today's number in an `accent` circle; past days are tinted `sunken`. Each task is a raised card (`raised`, 1px `rule`, 8px radius, padding 0.55rem 0.6rem) with the same facts in the same order: check and title (600, up to three lines), course tag in `ink`, status pill, days left with the time in mono 0.6875rem on the right, type label. Planned work has a dashed accent border; all-day events and steps sit flat without a background. Columns keep at least 9rem and the week scrolls sideways when the panel narrows it. On phones the days stack and the cards run full width.
 
 ### Reasons
 Why a task ranks where it does, as a single line of plain words in 500 weight, 0.8125rem, joined by a `faint` middle dot with 0.4rem either side. Words take their tone colour: `urgent`, `soon`, `accent` for a plan, otherwise `quiet`. No backgrounds, borders or pills.
@@ -349,8 +358,8 @@ The theme toggle opens the new room as a circle growing from the pressed control
 - **Do** use Lucide icons at 13–20px, always next to words or with an accessible label.
 
 ### Don't:
-- **Don't** wrap list items in bordered or shadowed cards; only overlays (panel, palette, popover, toast) are raised surfaces.
-- **Don't** set reasons, statuses, courses or tags as filled or outlined pills.
+- **Don't** wrap list items in bordered or shadowed cards; only overlays (panel, palette, popover, toast) and Week's calendar cards are raised surfaces.
+- **Don't** set reasons or courses as filled or outlined pills; the type label and the status pill are the only filled tags.
 - **Don't** use emoji as icons or course markers.
 - **Don't** add a second accent colour, or use red for anything but late and due within a day.
 - **Don't** use uppercase or letter-spaced labels, or a small label above a heading that only names the section.
@@ -362,4 +371,5 @@ The theme toggle opens the new room as a circle growing from the pressed control
 ### Recorded deviations
 - **Progress hairline and absence meter.** The thesis refuses meters, but the accepted user story US-51 requires a progress bar, so the course progress hairline and the absence meter stay, drawn as 3px hairlines rather than chunky bars.
 - **Focus timer ring.** A circular progress ring is kept in Focus because the ring is the clock itself; the user asked for Magic UI's animated circular progress there. It is not a pattern for anywhere else.
+- **Calendar cards and coloured labels.** The student asked for Week to follow a Notion-style calendar: tasks as cards with a status pill and a coloured type label. Week therefore uses raised cards, and the type label and status pill are filled tags. Today and Courses keep the hairline rows, with the type label added to each row.
 - **No course emoji.** Course emoji were dropped because emoji may not be used as icons. Course identity is the hue from `lib/course-identity.ts` (eight base hues, then golden-angle steps), shown as the spine square.

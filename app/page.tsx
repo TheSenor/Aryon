@@ -87,8 +87,8 @@ export default function Today() {
               <h2 id="desk-title"><button type="button" onClick={() => openTask(first.item.id)}>{first.item.title}</button></h2>
               <div className="desk-meta">
                 <CourseTag course={first.item.course} />
-                <Slip item={first.item} />
                 <Marks item={first.item} />
+                <Slip item={first.item} />
               </div>
               <Reasons reasons={first.reasons} />
             </div>

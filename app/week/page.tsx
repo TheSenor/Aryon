@@ -8,7 +8,8 @@ import type { Item } from "../../lib/items.ts";
 import { sevenDaysFrom, weekLoad } from "../../lib/planner.ts";
 import { planDay, toggleStep } from "../../lib/store.ts";
 import { useApp } from "../ui/shell.tsx";
-import { Check, CourseTag, dragId } from "../ui/task.tsx";
+import { daysLabel, daysUntil, taskType } from "../../lib/task-types.ts";
+import { Check, CourseTag, dragId, StatusPill, TYPE_ICON, TypeLabel } from "../ui/task.tsx";
 
 const DAY = 24 * 3_600_000;
 const short = (date: Date) => date.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
@@ -38,23 +39,35 @@ function useDrop(onDrop: (id: string) => void) {
   };
 }
 
-function Chip({ item, kind, meta }: { item: Item; kind: "due" | "planned" | "event"; meta: string }) {
-  const { complete, reopen, openTask, activeId } = useApp();
+/** One task on the calendar, set as a card: title and time, course, status, days left, type. */
+function Card({ item, kind, meta, grip }: { item: Item; kind: "due" | "planned" | "event" | "tray"; meta: string; grip?: boolean }) {
+  const { complete, reopen, openTask, activeId, now } = useApp();
   const movable = !item.done && kind !== "event";
+  const days = daysUntil(item, now);
+  const Icon = TYPE_ICON[taskType(item)];
   return (
     <li
-      className="chip" data-kind={kind} data-done={item.done}
+      className="wcard" data-kind={kind} data-done={item.done} data-active={activeId === item.id}
       draggable={movable || undefined}
       onDragStart={movable ? (event) => dragId(event, item.id) : undefined}
-      style={activeId === item.id ? { background: "var(--accent-wash)" } : undefined}
     >
-      {kind === "event"
-        ? <span aria-hidden="true" style={{ width: "1.125rem" }} />
-        : <Check item={item} done={item.done} onToggle={() => (item.done ? reopen(item) : complete(item))} />}
-      <button type="button" className="open" onClick={() => openTask(item.id)}>
-        <span className="ctitle">{item.title}</span>
-        <span className="cmeta"><CourseTag course={item.course} short /><time>{meta}</time></span>
-      </button>
+      <div className="wc-top">
+        {grip
+          ? <GripVertical size={14} aria-hidden="true" className="wc-grip" />
+          : kind === "event"
+            ? <Icon size={14} aria-hidden="true" className="wc-grip" />
+            : <Check item={item} done={item.done} onToggle={() => (item.done ? reopen(item) : complete(item))} />}
+        <button type="button" className="open" onClick={() => openTask(item.id)} aria-haspopup="dialog">
+          <span className="ctitle">{item.title}</span>
+        </button>
+      </div>
+      <CourseTag course={item.course} />
+      {kind !== "event" && <StatusPill item={item} />}
+      <span className="wc-when">
+        {!item.done && kind !== "event" && <span className="wc-days" data-tone={days < 0 ? "late" : days <= 1 ? "urgent" : "calm"}>{daysLabel(days)}</span>}
+        <time className="wc-time">{meta}</time>
+      </span>
+      <span><TypeLabel item={item} /></span>
     </li>
   );
 }
@@ -72,23 +85,23 @@ function Day({ day, today, load }: { day: Date; today: Date; load: ReturnType<ty
     <section className="day" data-today={isToday} data-past={past} data-over={over} aria-labelledby={`d-${key}`} {...handlers}>
       <h2 className="day-head" id={`d-${key}`}>
         <span className="dname">{isToday ? "Today" : day.toLocaleDateString("en-GB", { weekday: "long" })}</span>
-        <time className="dnum" dateTime={key}>{day.getDate()}</time>
         <span className={`load${load.heavy ? " heavy" : ""}`}>{load.heavy ? `Heavy day · ${open} due` : open ? `${open} due` : ""}</span>
+        <time className="dnum" dateTime={key}>{day.getDate()}</time>
       </h2>
-      <ul style={{ display: "grid", gap: "2px" }}>
+      <ul className="cards">
         {load.due.map((item) => (
-          <Chip key={item.id} item={item} kind={item.allDay ? "event" : "due"} meta={item.allDay ? "All day" : formatTime(new Date(item.due))} />
+          <Card key={item.id} item={item} kind={item.allDay ? "event" : "due"} meta={item.allDay ? "All day" : formatTime(new Date(item.due))} />
         ))}
         {plannedHere.map((item) => (
-          <Chip key={`p-${item.id}`} item={item} kind="planned" meta={`Due ${new Date(item.due).toLocaleDateString("en-GB", { weekday: "short" })}`} />
+          <Card key={`p-${item.id}`} item={item} kind="planned" meta={`Due ${new Date(item.due).toLocaleDateString("en-GB", { weekday: "short" })}`} />
         ))}
         {load.steps.map(({ item, step }) => (
-          <li key={step.id} className="chip" data-kind="step" data-done={step.done}>
-            <Check done={step.done} label={step.title} onToggle={() => toggleStep(item.id, step.id)} />
-            <span style={{ display: "grid", gap: "0.1rem", minWidth: 0 }}>
+          <li key={step.id} className="wcard" data-kind="step" data-done={step.done}>
+            <div className="wc-top">
+              <Check done={step.done} label={step.title} onToggle={() => toggleStep(item.id, step.id)} />
               <span className="ctitle">{step.title}</span>
-              <span className="cmeta"><CourseTag course={item.course} short />{item.title}</span>
-            </span>
+            </div>
+            <span className="course-tag"><CourseTag course={item.course} short /><span className="name">Step of {item.title}</span></span>
           </li>
         ))}
       </ul>
@@ -124,8 +137,13 @@ export default function Week() {
         </div>
       </header>
       <div className="week-layout">
-        <div className="week-grid">
+        <div className="week-cal">
+          <div className="week-days" aria-hidden="true">
+            {days.map((day) => <span key={dateField(day)}>{day.toLocaleDateString("en-GB", { weekday: "short" })}</span>)}
+          </div>
+          <div className="week-grid">
           {days.map((day, i) => <Day key={dateField(day)} day={day} today={now} load={loads[i]} />)}
+          </div>
         </div>
         <aside className="tray" aria-labelledby="tray-title">
           <h2 id="tray-title">To plan <span className="num" style={{ color: "var(--faint)" }}>{tray.length}</span></h2>
@@ -143,14 +161,5 @@ export default function Week() {
 }
 
 function TrayItem({ item }: { item: Item }) {
-  const { openTask } = useApp();
-  return (
-    <li className="chip" draggable onDragStart={(event) => dragId(event, item.id)}>
-      <GripVertical size={14} aria-hidden="true" style={{ color: "var(--faint)", marginTop: "0.1rem" }} />
-      <button type="button" className="open" onClick={() => openTask(item.id)}>
-        <span className="ctitle">{item.title}</span>
-        <span className="cmeta"><CourseTag course={item.course} short /><time>{new Date(item.due).toLocaleDateString("en-GB", { weekday: "short", day: "numeric" })}</time></span>
-      </button>
-    </li>
-  );
+  return <Card item={item} kind="tray" grip meta={new Date(item.due).toLocaleDateString("en-GB", { weekday: "short", day: "numeric" })} />;
 }

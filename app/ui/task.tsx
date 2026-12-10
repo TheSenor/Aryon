@@ -1,14 +1,16 @@
 "use client";
 
-import { BookOpen, GraduationCap, ListChecks, PenLine } from "lucide-react";
+import { BookOpen, FileText, FolderKanban, GraduationCap, ListChecks, PenLine, Presentation } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import type { CSSProperties, DragEvent } from "react";
 import { formatDue } from "../../lib/dates.ts";
-import { isExam } from "../../lib/exams.ts";
 import { dueTime } from "../../lib/items.ts";
 import type { Item } from "../../lib/items.ts";
 import type { Reason } from "../../lib/planner.ts";
 import { dueIn } from "../../lib/priorities.ts";
+import { STATUS_LABEL, taskStatus, taskType, typeLabel } from "../../lib/task-types.ts";
+import type { TaskStatus, TaskType } from "../../lib/task-types.ts";
 import { useApp } from "./shell.tsx";
 
 export const NO_COURSE = "Other";
@@ -89,11 +91,36 @@ function StepCount({ item }: { item: Item }) {
   return <span className="tag"><ListChecks size={13} aria-hidden="true" /><span className="num">{done} of {steps.length}</span> steps</span>;
 }
 
+export const TYPE_ICON: Record<TaskType, LucideIcon> = {
+  exam: GraduationCap,
+  presentation: Presentation,
+  project: FolderKanban,
+  assignment: FileText,
+};
+
+/** The coloured label for the kind of work: red exam, orange presentation, plum project, blue assignment. */
+export function TypeLabel({ item }: { item: Item }) {
+  const type = taskType(item);
+  return <span className="type-label" data-type={type}>{typeLabel(type)}</span>;
+}
+
+/** Where the work stands, worked out from the task, its steps and the focus time logged on it. */
+export function useStatus(item: Item): TaskStatus {
+  const { state, now } = useApp();
+  const minutes = state.sessions.filter((session) => session.itemId === item.id).reduce((sum, session) => sum + session.minutes, 0);
+  return taskStatus(item, state.plans[item.id], minutes, now);
+}
+
+export function StatusPill({ item }: { item: Item }) {
+  const status = useStatus(item);
+  return <span className="status" data-status={status}>{STATUS_LABEL[status]}</span>;
+}
+
 export function Marks({ item }: { item: Item }) {
   return (
     <>
+      <TypeLabel item={item} />
       <StepCount item={item} />
-      {isExam(item) && <span className="tag exam"><GraduationCap size={13} aria-hidden="true" />Exam</span>}
       {item.source === "manual" && <span className="tag mine"><PenLine size={13} aria-hidden="true" />Yours</span>}
       {item.source === "canvas" && (item.brief || item.instructions) && <span className="tag"><BookOpen size={13} aria-hidden="true" />Brief</span>}
     </>

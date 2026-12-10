@@ -50,7 +50,8 @@ Live demo: https://aryon-olive.vercel.app
 A Next.js app that imports a Canvas calendar feed and helps you plan around it:
 
 - **Today**: a short daily briefing, the task to do now with the reasons it comes first, what's up next, and your exams with a button to plan study days.
-- **Week**: a calendar with one column per day. Drag a task onto the day you'll work on it; on a phone, open it and pick a day.
+- **Week**: a calendar with one column per day. Each task is a card with its course, status (Not started, In progress, Done, Late), days left and a coloured type label. Drag a task onto the day you'll work on it; on a phone, open it and pick a day.
+- **Task types**: every task is an Exam (red), Presentation (orange), Project (plum) or Assignment (blue). Aryon guesses the type from the title, in English or Spanish, and you can change it in the task's details. Your choice is kept when Canvas is imported again.
 - **Focus**: a timer for one task (25 minutes of work and 5 of rest by default) that keeps track of the time you put in.
 - **Courses**: each course's open work, progress, grades (from Canvas and your own) and absences.
 - **Settings**: theme, timer length, deadline reminders, the absence rule and your Canvas data.

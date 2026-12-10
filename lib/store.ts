@@ -155,6 +155,12 @@ export function editTask(id: string, task: Pick<Item, "title" | "course" | "due"
   write({ ...state, items: tidy(state.items.map((item) => (item.id === id && item.source === "manual" ? { ...item, ...task } : item))) });
 }
 
+/** Change what kind of work a task is: exam, presentation, project or assignment. */
+export function setType(id: string, type: NonNullable<Item["type"]>) {
+  const state = read();
+  write({ ...state, items: state.items.map((item) => (item.id === id ? { ...item, type } : item)) });
+}
+
 /** US-27: delete a task the student added by hand, with its plan. */
 export function deleteTask(id: string) {
   const state = read();
