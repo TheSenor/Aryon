@@ -1,74 +1,88 @@
 "use client";
 
-import type { Absence } from "../../lib/absences.ts";
-import { allGrades, courseGrade, gradedWork } from "../../lib/grades.ts";
-import type { MyGrade, ScaledGrade } from "../../lib/grades.ts";
+import { ChevronRight } from "lucide-react";
+import { formatDue } from "../../lib/dates.ts";
+import { allGrades, courseGrade, formatPercent, gradedWork } from "../../lib/grades.ts";
 import { dueTime } from "../../lib/items.ts";
 import type { Item } from "../../lib/items.ts";
 import { courseProgress } from "../../lib/progress.ts";
 import type { CourseProgress } from "../../lib/progress.ts";
-import { useStore } from "../../lib/store.ts";
 import { Absences } from "../ui/absences.tsx";
-import { CourseBadge } from "../ui/course-badge.tsx";
-import { CourseOverview } from "../ui/course-progress.tsx";
-import { ItemRow } from "../ui/item-row.tsx";
 import { Grades } from "../ui/my-grades.tsx";
 import { useApp } from "../ui/shell.tsx";
+import { CourseTag, NO_COURSE, TaskRow } from "../ui/task.tsx";
 
+/** Courses: one catalogue row per course. Open one for its work, grades and absences. */
 export default function Courses() {
-  const { items } = useApp();
-  // Progress and grades count done work too, so they read every item, not only the unfinished ones.
-  const state = useStore();
-  const all = state?.items ?? [];
-  const grades = state?.grades ?? [];
-  const myGrades = state?.myGrades ?? [];
-  const absences = state?.absences ?? {};
-  const progress = new Map(courseProgress(all).map((p) => [p.course, p]));
-  // Every course the student has, even with nothing left to do, so absences and grades stay reachable.
-  const names = [...new Set([...all.map((item) => item.course), ...grades.map((grade) => grade.course)])]
+  const { state, open } = useApp();
+  const progress = new Map(courseProgress(state.items).map((p) => [p.course, p]));
+  const names = [...new Set([...state.items.map((item) => item.course), ...state.grades.map((grade) => grade.course)])]
+    .filter((name) => name && name !== NO_COURSE)
     .sort((a, b) => a.localeCompare(b));
+  const loose = open.filter((item) => !item.course || item.course === NO_COURSE);
+
   return (
-    <>
-      <h1>Courses</h1>
-      {names.length === 0 && <p className="empty">No courses yet.</p>}
-      {names.map((name) => (
-        <Course
-          key={name} name={name} items={items.filter((item) => item.course === name)} progress={progress.get(name)}
-          grade={courseGrade(grades, name)} graded={gradedWork(all, name)}
-          mine={myGrades.filter((grade) => grade.course === name)} scaled={allGrades(all, myGrades, name)}
-          absence={absences[name]}
-        />
-      ))}
-    </>
+    <div className="page">
+      <header className="page-head">
+        <h1>Courses</h1>
+        <p className="lede">Progress counts the Canvas assignments you’ve marked done.</p>
+      </header>
+      {names.length === 0 && <p className="empty-line">No courses yet.</p>}
+      <div style={{ borderTop: "1px solid var(--rule)" }}>
+        {names.map((name) => <Course key={name} name={name} items={open.filter((item) => item.course === name)} progress={progress.get(name)} />)}
+      </div>
+      {loose.length > 0 && (
+        <section className="section" aria-labelledby="loose-title">
+          <h2 className="section-title" id="loose-title">Not linked to a course <span className="num">{loose.length}</span></h2>
+          <ul className="rows">{loose.map((item) => <li key={item.id}><TaskRow item={item} hideCourse /></li>)}</ul>
+        </section>
+      )}
+    </div>
   );
 }
 
-type CourseProps = {
-  name: string; items: Item[]; progress?: CourseProgress; grade?: number | null;
-  graded: Item[]; mine: MyGrade[]; scaled: ScaledGrade[]; absence?: Absence;
-};
-
-function Course({ name, items, progress, grade, graded, mine, scaled, absence }: CourseProps) {
-  const { now } = useApp();
+function Course({ name, items, progress }: { name: string; items: Item[]; progress?: CourseProgress }) {
+  const { state, now } = useApp();
+  const grade = courseGrade(state.grades, name);
   const past = items.filter((item) => dueTime(item) < now.getTime());
-  const upcoming = items.slice(past.length);
+  const upcoming = items.filter((item) => dueTime(item) >= now.getTime());
+  const next = upcoming[0];
+  const mine = state.myGrades.filter((g) => g.course === name);
   return (
-    <details className="group" name="course">
+    <details className="course">
       <summary>
-        <h2><CourseBadge course={name} /></h2>
-        <span>{upcoming.length} due</span>
+        <ChevronRight size={16} className="chev" aria-hidden="true" />
+        <span className="cname">
+          <strong><CourseTag course={name} /></strong>
+          <span>{next ? <>Next: {next.title} · <time>{formatDue(next)}</time></> : "Nothing due"}</span>
+        </span>
+        <span className="cstat">
+          {progress && progress.total > 0 && (
+            <>
+              <span><span className="num">{progress.done}/{progress.total}</span> done</span>
+              {progress.done > 0 && <span className="rule-meter" aria-hidden="true"><span style={{ width: `${progress.percent}%` }} /></span>}
+            </>
+          )}
+        </span>
+        <span className="cstat">
+          {grade !== undefined && <span>Grade <span className="num">{grade === null ? "hidden" : formatPercent(grade)}</span></span>}
+        </span>
       </summary>
-      <CourseOverview course={name} progress={progress} grade={grade} />
-      {!items.length && <p className="empty">All work is complete.</p>}
-      {upcoming.length > 0 && <ul className="tasks">{upcoming.map((item) => <ItemRow key={item.id} item={item} hideCourse />)}</ul>}
-      {past.length > 0 && (
-        <section className="section-block">
-          <div className="section-head"><h3>Past due, not marked done</h3></div>
-          <ul>{past.map((item) => <ItemRow key={item.id} item={item} hideCourse />)}</ul>
+      <div className="course-body">
+        <section aria-label={`${name} open work`}>
+          <h3>Open work</h3>
+          {upcoming.length ? <ul className="rows">{upcoming.map((item) => <li key={item.id}><TaskRow item={item} hideCourse /></li>)}</ul>
+            : <p className="hint">Nothing left to do here.</p>}
         </section>
-      )}
-      <Grades course={name} graded={graded} mine={mine} scaled={scaled} />
-      <Absences course={name} absence={absence} />
+        {past.length > 0 && (
+          <section aria-label={`${name} past due`}>
+            <h3>Past due, not marked done</h3>
+            <ul className="rows">{past.map((item) => <li key={item.id}><TaskRow item={item} hideCourse /></li>)}</ul>
+          </section>
+        )}
+        <Grades course={name} graded={gradedWork(state.items, name)} mine={mine} scaled={allGrades(state.items, state.myGrades, name)} />
+        <Absences course={name} absence={state.absences[name]} />
+      </div>
     </details>
   );
 }
