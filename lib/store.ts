@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import { mergeImport, tidy } from "./items.ts";
+import type { Absence } from "./absences.ts";
+import type { MyGrade } from "./grades.ts";
 import type { CourseGrade, ImportedItem, Item } from "./items.ts";
 
 /** Everything Aryon saves. This module is the only place that knows where. */
@@ -16,10 +18,14 @@ export type State = {
   simulated?: boolean;
   /** Why the data is simulated, in words for the student. */
   notice?: string;
+  /** Hours per week and hours missed, by course name (US-45). */
+  absences: Record<string, Absence>;
+  /** Grades the student typed in (US-44). */
+  myGrades: MyGrade[];
 };
 
 const KEY = "aryon";
-const EMPTY: State = { items: [], feed: null, updatedAt: null, grades: [] };
+const EMPTY: State = { items: [], feed: null, updatedAt: null, grades: [], absences: {}, myGrades: [] };
 const listeners = new Set<() => void>();
 let current: State | null = null;
 
@@ -82,7 +88,8 @@ export async function importFeed(feed: string): Promise<string | null> {
   } catch {
     return "Aryon couldn’t connect. Check your internet and try again.";
   }
-  write({ items: mergeImport(read().items, items), feed, updatedAt: new Date().toISOString(), grades, simulated, notice });
+  const state = read();
+  write({ ...state, items: mergeImport(state.items, items), feed, updatedAt: new Date().toISOString(), grades, simulated, notice });
   return null;
 }
 
@@ -95,4 +102,19 @@ export function addTask(task: Pick<Item, "title" | "course" | "due">) {
   const state = read();
   const item: Item = { ...task, id: `manual-${Date.now()}`, allDay: false, source: "manual", url: null, done: false };
   write({ ...state, items: tidy([...state.items, item]) });
+}
+
+export function setAbsence(course: string, absence: Absence) {
+  const state = read();
+  write({ ...state, absences: { ...state.absences, [course]: absence } });
+}
+
+export function addMyGrade(grade: Omit<MyGrade, "id">) {
+  const state = read();
+  write({ ...state, myGrades: [...state.myGrades, { ...grade, id: `grade-${Date.now()}` }] });
+}
+
+export function removeMyGrade(id: string) {
+  const state = read();
+  write({ ...state, myGrades: state.myGrades.filter((grade) => grade.id !== id) });
 }

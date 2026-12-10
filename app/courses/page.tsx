@@ -1,14 +1,17 @@
 "use client";
 
-import { formatDue } from "../../lib/dates.ts";
-import { courseGrade, formatScore, gradedWork } from "../../lib/grades.ts";
+import type { Absence } from "../../lib/absences.ts";
+import { allGrades, courseGrade, gradedWork } from "../../lib/grades.ts";
+import type { MyGrade, ScaledGrade } from "../../lib/grades.ts";
 import { dueTime } from "../../lib/items.ts";
 import type { Item } from "../../lib/items.ts";
 import { courseProgress } from "../../lib/progress.ts";
 import type { CourseProgress } from "../../lib/progress.ts";
 import { useStore } from "../../lib/store.ts";
+import { Absences } from "../ui/absences.tsx";
 import { CourseGradeLine, ProgressCard } from "../ui/course-progress.tsx";
 import { ItemRow } from "../ui/item-row.tsx";
+import { Grades } from "../ui/my-grades.tsx";
 import { useApp } from "../ui/shell.tsx";
 
 export default function Courses() {
@@ -17,26 +20,34 @@ export default function Courses() {
   const state = useStore();
   const all = state?.items ?? [];
   const grades = state?.grades ?? [];
+  const myGrades = state?.myGrades ?? [];
+  const absences = state?.absences ?? {};
   const progress = new Map(courseProgress(all).map((p) => [p.course, p]));
-  const names = [...new Set([...items.map((item) => item.course), ...grades.map((grade) => grade.course)])]
+  // Every course the student has, even with nothing left to do, so absences and grades stay reachable.
+  const names = [...new Set([...all.map((item) => item.course), ...grades.map((grade) => grade.course)])]
     .sort((a, b) => a.localeCompare(b));
   return (
     <>
       <h1>Courses</h1>
-      {names.length === 0 && <p className="empty">No unfinished work in any course.</p>}
+      {names.length === 0 && <p className="empty">No courses yet.</p>}
       {names.map((name) => (
         <Course
           key={name} name={name} items={items.filter((item) => item.course === name)} progress={progress.get(name)}
           grade={courseGrade(grades, name)} graded={gradedWork(all, name)}
+          mine={myGrades.filter((grade) => grade.course === name)} scaled={allGrades(all, myGrades, name)}
+          absence={absences[name]}
         />
       ))}
     </>
   );
 }
 
-type CourseProps = { name: string; items: Item[]; progress?: CourseProgress; grade?: number | null; graded: Item[] };
+type CourseProps = {
+  name: string; items: Item[]; progress?: CourseProgress; grade?: number | null;
+  graded: Item[]; mine: MyGrade[]; scaled: ScaledGrade[]; absence?: Absence;
+};
 
-function Course({ name, items, progress, grade, graded }: CourseProps) {
+function Course({ name, items, progress, grade, graded, mine, scaled, absence }: CourseProps) {
   const { now } = useApp();
   const past = items.filter((item) => dueTime(item) < now.getTime());
   const upcoming = items.slice(past.length);
@@ -54,22 +65,8 @@ function Course({ name, items, progress, grade, graded }: CourseProps) {
           <ul>{past.map((item) => <ItemRow key={item.id} item={item} hideCourse />)}</ul>
         </>
       )}
-      {graded.length > 0 && (
-        <>
-          <h3>Grades</h3>
-          <ul>
-            {graded.map((item) => (
-              <li key={item.id} className="row graded">
-                <div>
-                  <p className="name">{item.title}</p>
-                  <span className="due">{formatDue(item)}</span>
-                </div>
-                <p className="score">{formatScore(item.grade!)}</p>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      <Grades course={name} graded={graded} mine={mine} scaled={scaled} />
+      <Absences course={name} absence={absence} />
     </details>
   );
 }

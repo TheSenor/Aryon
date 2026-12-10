@@ -154,6 +154,24 @@ dialog::backdrop { background: rgb(0 0 0 / 0.45); }
 .group > .grade { padding: 0 0 1rem; }
 .grade b { font-weight: 600; }
 .graded .score { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Grade tracking (US-44) and absences (US-45): same quiet card as progress, no accent colour (US-37). */
+.grades, .absences { padding-bottom: 0.5rem; }
+.grades ul { list-style: none; padding: 0; }
+.average { padding-bottom: 0.5rem; font-size: 0.9375rem; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.average b { color: var(--ink); font-weight: 600; }
+button.link { min-height: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.add-grade { margin-top: 0.5rem; }
+.grade-form, .absence-form { gap: 0.75rem; margin-top: 0.5rem; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.grade-form .actions, .absence-form .actions { display: flex; gap: 0.75rem; }
+.grade-form .actions button, .absence-form .actions button { flex: 1; }
+.absence-card { display: grid; gap: 0.6rem; padding: 1rem 1.1rem 1.1rem; border: 1px solid var(--line); border-radius: 16px; background: var(--field); }
+.absence-card .headline { font-weight: 600; }
+.absence-card .course { font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.absence-card button { justify-self: start; }
+.absence-card[data-status="over"] .headline { color: var(--urgent); }
+.absence-card[data-status="over"] .bar > span { background: var(--urgent); }
+
 @keyframes card-in { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .progress-card { animation: none; } .bar > span { transition: none; } }
 
