@@ -71,7 +71,7 @@ David approved these features for Sprint 2, and Cesar built them on the branch `
 | US-66: Deadline alerts and reminders | Cesar | Done | Alerts inside Aryon, and a browser reminder 24 hours before a deadline if you switch it on. |
 | US-67: Task details panel | Cesar | Done | Brief, steps, the day you'll work on it, edit and delete for your own tasks, and a link to Canvas. |
 
-The redesign also covers some older stories from the Later list: US-56, US-57, US-21, US-27, US-16, US-20 and US-07.
+The redesign also covers some older stories from the Later list: US-56, US-57, US-21, US-27, US-20, US-13 and US-07.
 
 The new design shows each course's colour but no longer its emoji, and it replaces the Focus dashboard with Today. Both touch Julio's US-52 and US-48, so we need to agree on them together.
 
