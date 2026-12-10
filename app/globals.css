@@ -17,6 +17,35 @@
   --card-shadow: 0 0.2rem 0.9rem light-dark(rgb(27 55 73 / 0.06), rgb(0 12 23 / 0.18));
 }
 
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+.theme-bar {
+  display: flex;
+  justify-content: flex-end;
+  max-width: 44rem;
+  margin-inline: auto;
+  padding: 1rem clamp(1rem, 4vw, 2rem) 0;
+}
+.theme-bar + main:not(.start) { padding-top: 0.75rem; }
+.theme-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+.theme-picker select {
+  min-height: 2.75rem;
+  padding: 0 0.65rem;
+  border: 1px solid var(--control-line);
+  border-radius: 0.65rem;
+  background-color: var(--field);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
 * { box-sizing: border-box; margin: 0; }
 
 body {
@@ -100,9 +129,9 @@ dialog {
 }
 dialog::backdrop { background: rgb(12 30 43 / 0.5); }
 
-/* The same surface frames the next task, a day of work and a course. */
+/* Shared surfaces for tasks and course progress. */
 .next { --field: var(--wash); }
-.next, .day, .group, .progress-card {
+.next, .group {
   border: 1px solid var(--line);
   border-radius: var(--card-radius);
   background: var(--field);
@@ -121,7 +150,6 @@ dialog::backdrop { background: rgb(12 30 43 / 0.5); }
    and near deadlines are set in ink and bold. Words carry the urgency (US-37). */
 .top ol { list-style: none; padding: 0; }
 .top .next { margin-bottom: 0.75rem; }
-.top .due[data-urgent="true"] { color: var(--ink); font-weight: 600; }
 .top .when {
   display: inline-block;
   margin: 0 0 0.35rem;
@@ -144,9 +172,6 @@ dialog::backdrop { background: rgb(12 30 43 / 0.5); }
 .exams ul { list-style: none; padding: 0; }
 .exams .study { padding-bottom: 0.75rem; font-size: 0.9375rem; color: var(--quiet); }
 .exams .study b { color: var(--ink); font-weight: 600; }
-.exams .row { align-items: flex-start; }
-.exams .left { flex: none; width: 5.5rem; padding-top: 0.05rem; font-size: 0.9375rem; color: var(--quiet); font-variant-numeric: tabular-nums; }
-.exams .left[data-soon="true"] { color: var(--ink); font-weight: 600; }
 .meta b { font-weight: 600; color: var(--ink); }
 
 /* Course overview (US-51, US-54): flat, no boxes. One stats row, then hairline sections. */
@@ -156,12 +181,12 @@ dialog::backdrop { background: rgb(12 30 43 / 0.5); }
 .stat-value { margin-top: 0.2rem; font-family: var(--font-display), sans-serif; font-size: 1.75rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .stat-value span { font-size: 1rem; margin-left: 0.1rem; color: var(--quiet); }
 .stat-note { margin-top: 0.35rem; font-size: 0.875rem; color: var(--quiet); font-variant-numeric: tabular-nums; }
-.stat-value.urgent, .stat-note.urgent { color: var(--urgent); }
+.stat-value.urgent, .stat-note.urgent { color: var(--ink); font-weight: 700; }
 
 /* Meter: one thin line, ink on a faint track. Used for progress and absences. */
 .meter { margin-top: 0.6rem; height: 3px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; }
 .meter > span { display: block; height: 100%; border-radius: inherit; background: var(--ink); transition: width 300ms ease-out; }
-.meter[data-tone="urgent"] > span { background: var(--urgent); }
+.meter[data-tone="urgent"] > span { background: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .meter > span { transition: none; } }
 
 /* Sections inside an open course: a hairline, a heading row, then content. */
@@ -194,15 +219,6 @@ button.text-action.strong { color: var(--ink); }
 .name { font-size: 1rem; font-weight: 600; line-height: 1.35; }
 .row .done { flex: none; }
 
-/* A day reads like a page in a diary: the date in the margin, the work beside it. */
-.day { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); gap: 0.5rem; padding: var(--card-padding); }
-.day + .day, .group + .group { margin-top: 0.75rem; }
-.day h2 { font-size: 0.875rem; font-weight: 500; }
-.day .number { font-size: 2rem; font-weight: 600; letter-spacing: -0.04em; }
-.day .weekday { display: block; padding-top: 0.2rem; color: var(--quiet); }
-.count { padding: 0.35rem 0; font-weight: 600; }
-.count[data-empty="true"] { color: var(--quiet); font-weight: 400; }
-
 .group { padding-inline: var(--card-padding); }
 .group[open] { padding-bottom: 0.5rem; }
 .group > summary { display: flex; align-items: center; gap: 1rem; min-height: 4rem; cursor: pointer; list-style: none; }
@@ -210,10 +226,11 @@ button.text-action.strong { color: var(--ink); }
 .group > summary::after { content: "+"; width: 1ch; color: var(--quiet); font-size: 1.25rem; }
 .group[open] > summary::after { content: "–"; }
 .group h2 { flex: 1; min-width: 0; font-size: var(--text-section); font-weight: 600; overflow-wrap: anywhere; }
-.group summary span { color: var(--quiet); }
+.group summary > span { color: var(--quiet); }
 .group h3 { padding: 1.25rem 0 0.5rem; font-size: 0.9375rem; font-weight: 500; color: var(--quiet); }
 
 .tabs {
+  z-index: 20;
   position: fixed;
   inset: auto 0 0;
   display: grid;
@@ -242,7 +259,7 @@ button.text-action.strong { color: var(--ink); }
 .tabs > [aria-current] { background: var(--wash); box-shadow: inset 0 2px var(--quiet); font-weight: 700; }
 .tabs svg { width: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
-.toast { position: fixed; inset: auto 0 calc(4.75rem + env(safe-area-inset-bottom)); padding: 0 1rem; pointer-events: none; }
+.toast { z-index: 21; position: fixed; inset: auto 0 calc(4.75rem + env(safe-area-inset-bottom)); padding: 0 1rem; pointer-events: none; }
 .toast p {
   display: flex;
   align-items: center;
@@ -259,3 +276,93 @@ button.text-action.strong { color: var(--ink); }
 .toast button { border: 0; font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.course-badge {
+  --course-mark: light-dark(hsl(var(--course-hue) 31% 39%), hsl(var(--course-hue) 36% 72%));
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35em;
+  max-width: 100%;
+  padding: 0.12em 0.5em;
+  border-inline-start: 3px solid var(--course-mark);
+  border-radius: 0.3rem;
+  background: color-mix(in srgb, var(--course-mark) 12%, var(--field));
+  color: var(--ink);
+  text-align: start;
+  font: 550 0.84rem/1.45 var(--font-body), sans-serif;
+  overflow-wrap: anywhere;
+}
+.course-badge > :first-child { flex: none; }
+.course-badge > :last-child { min-width: 0; }
+.group + .group { margin-top: 0.75rem; }
+.focus-block, .top { margin-block: 0 2rem; }
+.exam-list, .week-board, .day-column ul { display: grid; gap: 0.7rem; }
+.exam-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.exam-list li, .course-summary {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  background: var(--field);
+  overflow-wrap: anywhere;
+}
+.exam-list h3, .top .next h3 { margin: 0.55rem 0 0.35rem; line-height: 1.25; }
+.exam-list p, .grade-note { color: var(--quiet); font-size: 0.9rem; }
+.course-summary + .course-summary, .grade-note { margin-top: 0.75rem; }
+.course-summary .glance { margin-top: 0.6rem; padding-bottom: 0.25rem; }
+.grade-list summary { display: list-item; padding: 0.65rem 0; cursor: pointer; }
+.grade-list li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 0; border-top: 1px solid var(--line); }
+.grade-list strong { flex-shrink: 0; }
+main.week-layout, body:has(.week-layout) > .theme-bar { max-width: 100rem; }
+.week-board { align-items: start; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.day-picker { display: none; }
+.day-column { min-width: 0; padding: 0.7rem; background: color-mix(in srgb, var(--field) 45%, var(--paper)); border: 1px solid var(--line); border-radius: var(--card-radius); }
+.day-column h2 { display: grid; gap: 0.12rem; font-size: 1.15rem; }
+.day-column h2 > span, .day-count { font: 500 0.82rem/1.4 var(--font-body), sans-serif; color: var(--quiet); }
+.day-count { margin: 0.35rem 0 0.65rem; }
+.week-card { position: relative; min-width: 0; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--field); box-shadow: var(--card-shadow); }
+.card-trigger { display: grid; gap: 0.5rem; justify-items: start; width: 100%; padding: 0.7rem; border: 0; border-radius: inherit; text-align: start; }
+.card-trigger:hover, .card-trigger[aria-expanded="true"] { background: color-mix(in srgb, var(--ink) 4%, var(--field)); }
+.card-title { font-weight: 650; line-height: 1.25; }
+.card-title, .card-trigger .due, .task-preview { overflow-wrap: anywhere; }
+.card-trigger .due, .card-status { font-size: 0.8125rem; }
+.card-status { color: var(--quiet); }
+.week-card[data-completed="true"] .card-title { text-decoration: line-through; text-decoration-color: var(--control-line); }
+.card-action { padding: 0 0.7rem 0.55rem; }
+.card-action button { min-height: 2.75rem; padding: 0 0.75rem; font-size: 0.85rem; }
+.task-preview {
+  position: absolute;
+  z-index: 8;
+  inset: calc(100% - 1px) auto auto 0;
+  width: min(21rem, calc(100vw - 3rem));
+  max-height: min(28rem, 55dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.9rem;
+  border: 1px solid var(--control-line);
+  border-radius: 0.8rem;
+  background: color-mix(in srgb, var(--field) 95%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 0.6rem 1.8rem #12242e30;
+  font-size: 0.875rem;
+}
+.day-column:nth-last-child(-n+2) .task-preview { left: auto; right: 0; }
+.task-preview header { display: flex; justify-content: space-between; align-items: start; gap: 0.5rem; }
+.task-preview h4 { padding-top: 0.45rem; font-size: 1.05rem; }
+.task-preview header button { flex: none; width: 2.75rem; padding: 0; font-size: 1.25rem; }
+.task-preview dt { margin-top: 0.5rem; font-weight: 650; color: var(--quiet); }
+.task-preview dd { white-space: pre-line; }
+.task-preview a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+@media (max-width: 69.99rem) {
+  main.week-layout, body:has(.week-layout) > .theme-bar { max-width: 44rem; }
+  .day-picker { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.2rem; margin-bottom: 0.75rem; }
+  .day-picker button { display: grid; justify-items: center; min-width: 0; padding: 0.25rem 0; border-radius: 0.6rem; font-size: 0.75rem; }
+  .day-picker strong { font-size: 1rem; }
+  .day-picker [aria-pressed="true"] { background: var(--ink); color: var(--field); border-color: var(--ink); }
+  .week-board { display: block; }
+  .day-column[data-selected="false"] { display: none; }
+  .day-column h2 { display: flex; align-items: baseline; gap: 0.5rem; }
+  .day-column { padding: 1rem; }
+  .card-trigger { padding: 0.85rem; }
+  .task-preview { position: static; width: 100%; box-shadow: none; }
+}

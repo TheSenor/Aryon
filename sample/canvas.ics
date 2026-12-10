@@ -7,6 +7,9 @@ UID:event-assignment-101
 DTSTAMP:20260101T000000Z
 DTSTART;VALUE=DATE:20260101
 SUMMARY:Reading response: Porter’s five forces [Marketing Plan]
+DESCRIPTION:Apply Porter’s five forces to an industry of your choice.\n
+ Instructions: Choose an industry and describe one example for each of the
+  five forces.\nSubmission requirements: Upload one PDF, up to 500 words.
 END:VEVENT
 BEGIN:VEVENT
 UID:event-assignment-102
@@ -31,6 +34,8 @@ UID:event-assignment-104
 DTSTAMP:20260101T000000Z
 DTSTART:20260103T170000Z
 SUMMARY:Lab report: regression [Data Analysis]
+DESCRIPTION:Explain the relationship between the two sample variables.\n
+ Submission requirements: Upload the report and your analysis notebook.
 END:VEVENT
 BEGIN:VEVENT
 UID:event-assignment-105

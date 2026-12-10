@@ -1,4 +1,5 @@
 import ical from "node-ical";
+import { assignmentDetails } from "./assignment-details.ts";
 import { dateField, formatTime } from "./dates.ts";
 import type { ImportedItem } from "./items.ts";
 
@@ -75,6 +76,8 @@ export function parseFeed(ics: string): ImportedItem[] {
       course: course?.trim() || "Other",
       due: isDate ? `${day}T23:59` : start.tz ? start.toISOString() : `${day}T${formatTime(start)}`,
       allDay: isDate && !isAssignment,
+      ...assignmentDetails(text(event.description)),
+      ...(event.categories?.some(category => /^(exam|quiz|examen)$/i.test(String(category))) && { kind: "exam" as const }),
       url: /^https?:\/\//i.test(link) ? link : null,
     });
   }

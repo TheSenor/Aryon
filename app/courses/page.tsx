@@ -9,6 +9,7 @@ import { courseProgress } from "../../lib/progress.ts";
 import type { CourseProgress } from "../../lib/progress.ts";
 import { useStore } from "../../lib/store.ts";
 import { Absences } from "../ui/absences.tsx";
+import { CourseBadge } from "../ui/course-badge.tsx";
 import { CourseOverview } from "../ui/course-progress.tsx";
 import { ItemRow } from "../ui/item-row.tsx";
 import { Grades } from "../ui/my-grades.tsx";
@@ -54,10 +55,11 @@ function Course({ name, items, progress, grade, graded, mine, scaled, absence }:
   return (
     <details className="group" name="course">
       <summary>
-        <h2>{name}</h2>
+        <h2><CourseBadge course={name} /></h2>
         <span>{upcoming.length} due</span>
       </summary>
       <CourseOverview course={name} progress={progress} grade={grade} />
+      {!items.length && <p className="empty">All work is complete.</p>}
       {upcoming.length > 0 && <ul className="tasks">{upcoming.map((item) => <ItemRow key={item.id} item={item} hideCourse />)}</ul>}
       {past.length > 0 && (
         <section className="section-block">

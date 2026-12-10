@@ -1,6 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { prepareImportedItem } from "./assignment-details.ts";
+import { extendCourseOrder } from "./course-identity.ts";
 import { mergeImport, tidy } from "./items.ts";
 import type { Absence } from "./absences.ts";
 import type { MyGrade } from "./grades.ts";
@@ -9,6 +11,7 @@ import type { CourseGrade, ImportedItem, Item } from "./items.ts";
 /** Everything Aryon saves. This module is the only place that knows where. */
 export type State = {
   items: Item[];
+  courseOrder: string[];
   /** The Canvas feed link, "sample", "canvas-api", or null before the first import. */
   feed: string | null;
   updatedAt: string | null;
@@ -25,14 +28,15 @@ export type State = {
 };
 
 const KEY = "aryon";
-const EMPTY: State = { items: [], feed: null, updatedAt: null, grades: [], absences: {}, myGrades: [] };
+const EMPTY: State = { items: [], courseOrder: [], feed: null, updatedAt: null, grades: [], absences: {}, myGrades: [] };
 const listeners = new Set<() => void>();
 let current: State | null = null;
 
 function read(): State {
   if (!current) {
     try {
-      current = { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
+      const saved: State = { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
+      current = { ...saved, courseOrder: extendCourseOrder(saved.courseOrder, [...saved.items, ...saved.grades]) };
     } catch {
       current = EMPTY;
     }
@@ -41,9 +45,9 @@ function read(): State {
 }
 
 function write(state: State) {
-  current = state;
+  current = { ...state, courseOrder: extendCourseOrder(state.courseOrder, [...state.items, ...state.grades]) };
   try {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    localStorage.setItem(KEY, JSON.stringify(current));
   } catch {
     // Storage is full or blocked: keep working until the page closes.
   }
@@ -81,7 +85,7 @@ export async function importFeed(feed: string): Promise<string | null> {
     });
     const result = await response.json();
     if (!response.ok) return result.error;
-    items = result.items;
+    items = (result.items as ImportedItem[]).map(prepareImportedItem);
     grades = result.grades ?? [];
     simulated = !!result.simulated;
     notice = result.notice;

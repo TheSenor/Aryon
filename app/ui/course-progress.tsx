@@ -12,7 +12,7 @@ export function CourseOverview({ course, progress, grade }: { course: string; pr
           <p className="stat-label">Done</p>
           <p className="stat-value">{progress.percent}<span>%</span></p>
           <Meter value={progress.percent} label={`${course} progress`} />
-          <p className="stat-note">{progress.done} of {progress.total} {progress.total === 1 ? "assignment" : "assignments"}</p>
+          <p className="stat-note">{progress.done} of {progress.total} {progress.total === 1 ? "assignment" : "assignments"} completed</p>
         </div>
       )}
       {grade !== undefined && (

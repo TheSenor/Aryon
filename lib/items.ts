@@ -14,6 +14,9 @@ export type Item = {
   done: boolean;
   /** Set when the Canvas API says it's a quiz. Titles are checked too (lib/exams.ts). */
   kind?: "exam";
+  brief?: string;
+  instructions?: string;
+  submissionRequirements?: string;
   /** Canvas API only, and only once the teacher has released it (US-54). */
   grade?: { score: number; outOf: number | null };
 };
@@ -21,6 +24,8 @@ export type Item = {
 export type ImportedItem = Omit<Item, "source" | "done"> & {
   /** Canvas API only: the student already handed it in, so it arrives as done. */
   submitted?: boolean;
+  /** Canvas rich text, converted to plain text by the importing browser before saving. */
+  descriptionHtml?: string;
 };
 
 /** A course's current score in Canvas, as a percentage; null while the teacher hides it (US-54). */

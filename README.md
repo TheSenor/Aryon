@@ -23,11 +23,11 @@ Aryon works with Canvas LMS only for now. These are the features we agreed, as d
 11. Accounts
 12. Mobile-first interface
 
-See [docs/progress.md](docs/progress.md) for the status of each one.
+See [Sprint 1 progress](docs/progress.md) for the status of each one. The [academic workflow map](docs/academic-workflow.md) connects the Sprint 2 views to the six stages of an assignment.
 
 ## Design direction
 
-- Home is a ranked **Focus** view (next 48–72 hours), not a widget dashboard
+- **Focus** brings together upcoming exams, the top three unfinished priorities and course progress with available grades
 - Calm, premium, spacious; one accent colour for urgency, muted course colours
 - Mobile-first, low-friction loop: open, see, act
 - Always show where an item came from (Canvas or added by hand)

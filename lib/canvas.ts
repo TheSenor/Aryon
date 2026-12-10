@@ -11,13 +11,15 @@ export type CanvasData = { items: ImportedItem[]; grades: CourseGrade[] };
 export class CanvasError extends Error {}
 
 type Course = { id: string; name: string };
-type Submission = { workflow_state?: string; submitted_at?: string | null; score?: number | null; excused?: boolean };
+type Submission = { workflow_state?: string; submitted_at?: string | null; score?: number | null; posted_at?: string | null; excused?: boolean };
 type Assignment = {
   id: string;
   name: string;
   due_at: string | null;
   html_url?: string;
   points_possible?: number | null;
+  description?: string | null;
+  allowed_extensions?: string[];
   is_quiz_assignment?: boolean;
   submission_types?: string[];
   submission?: Submission;
@@ -62,11 +64,25 @@ export function nextPage(link: string | null, baseUrl: string): string | null {
 /** Quizzes are how Canvas marks tests; New Quizzes come as quiz assignments too. */
 const isQuiz = (a: Assignment) => !!a.is_quiz_assignment || !!a.submission_types?.includes("online_quiz");
 
+const submissionLabels: Record<string, string> = {
+  online_upload: "File upload", online_text_entry: "Text entry", online_url: "Website link",
+  media_recording: "Media recording", online_quiz: "Canvas quiz", external_tool: "External tool",
+  discussion_topic: "Discussion reply", on_paper: "On paper", student_annotation: "Student annotation",
+  none: "No submission required", not_graded: "No graded submission",
+};
+
+function requirements(assignment: Assignment) {
+  const methods = (assignment.submission_types ?? []).map(type => submissionLabels[type] ?? type.replaceAll("_", " "));
+  const extensions = (assignment.allowed_extensions ?? []).filter(Boolean).map(extension => extension.toUpperCase());
+  return [methods.join(" or "), extensions.length ? "Accepted files: " + extensions.join(", ") : ""].filter(Boolean).join(". ");
+}
+
 const SUBMITTED = new Set(["submitted", "graded", "pending_review"]);
 
 export function toItem(a: Assignment, course: string): ImportedItem | null {
   if (!a.due_at) return null;
   const s = a.submission;
+  const submissionRequirements = requirements(a);
   return {
     // Same id as the calendar feed, so done status carries over between the two.
     id: `event-assignment-${a.id}`,
@@ -76,9 +92,11 @@ export function toItem(a: Assignment, course: string): ImportedItem | null {
     allDay: false,
     url: a.html_url ?? null,
     ...(isQuiz(a) && { kind: "exam" as const }),
+    ...(a.description?.trim() && { descriptionHtml: a.description }),
+    ...(submissionRequirements && { submissionRequirements }),
     submitted: !!s && (SUBMITTED.has(s.workflow_state ?? "") || !!s.submitted_at || !!s.excused),
     // Canvas only sends a score once the teacher has released it.
-    ...(typeof s?.score === "number" && { grade: { score: s.score, outOf: a.points_possible ?? null } }),
+    ...(typeof s?.score === "number" && s.posted_at !== null && { grade: { score: s.score, outOf: a.points_possible ?? null } }),
   };
 }
 
