@@ -1,4 +1,8 @@
-# Aryon: Sprint 1 progress
+# Aryon: progress
+
+Status of each story, kept in line with the Backlog tab of the team's Scrum Board.
+
+## Sprint 1
 
 These are the features that we agreed, as developers, to try to build in the first week's sprint planning meeting.
 
@@ -6,15 +10,15 @@ Demo: https://aryon-olive.vercel.app
 
 | Agreed feature | Story | Status | Note |
 |---|---|---|---|
-| 1. Canvas calendar integration | US-01 | Done | Tested with sample data; still to try with a real personal link. |
+| 1. Canvas calendar integration | US-01 | Done | Tested with sample data. In Sprint 2, T-03 read real Canvas data with a personal account. |
 | | US-03 | Done | If a link fails, the app explains why and imports nothing. |
 | 2. Simple onboarding | US-02 | Done | Three steps explain where to find the Canvas link. |
 | | US-04 | Done | Focus opens right after importing. |
 | 3. Automatic organization, without duplicates | US-08 | Done | Merges repeated items and sorts them from nearest to farthest. |
 | 4. Marking assignments as done | US-09 | Done | Stays after a reload, and can be undone for 6 seconds. |
-| 5. Focus view | US-14 | Done | Shows the next unfinished item at the top. |
-| | US-15 | Done | Lists what's due in the next 72 hours below it. |
-| 6. Week view | US-18 | Done | Shows the next 7 days with the number of unfinished items. |
+| 5. Focus view | US-14 | Done | Shows the next unfinished item at the top. Replaced in Sprint 2 by the Focus dashboard (US-48). |
+| | US-15 | Done | Lists what's due in the next 72 hours below it. Replaced in Sprint 2 by the top 3 priorities (US-49). |
+| 6. Week view | US-18 | Done | Shows the next 7 days with the number of unfinished items. Became a board in Sprint 2 (US-46). |
 | 7. By Course view | US-23 | Done | Shows each course's unfinished items. |
 | 8. Manual tasks | US-26 | Done | Appear in all three views. |
 | 9. Exact dates and times | US-28 | Done | Shows weekday, date and time in the device's time zone. |
@@ -22,8 +26,32 @@ Demo: https://aryon-olive.vercel.app
 | 11. Accounts | US-05 | Not started | Data is saved on the device for now. |
 | 12. Mobile-first interface | US-35 | Done | Bottom tab bar and large buttons. |
 
-## Added
+### Added in Sprint 1
 
 | Story | Status | Note |
 |---|---|---|
 | US-10: last updated | Done | Can be refreshed by hand, and says that Canvas changes can take up to 24 hours to show. |
+
+## Sprint 2
+
+All merged into `main` on 10 Dec 2026. Julio's stories marked In progress still have work left; we will merge again when they are done.
+
+| Story | Owner | Status | Note |
+|---|---|---|---|
+| T-01: Canvas API investigation | Cesar | Done | Courses, assignments, deadlines, submissions, grades and the To Do list can be read with a student token. The quiz list is switched off at ESIC. [Notes](canvas-api.md) |
+| T-02: New visual identity | Julio | Done | Marine palette, fonts and rounded cards in light and dark themes. |
+| T-03: Canvas proof of concept | Cesar | Done | Reads real Canvas data on your own computer with a personal token; the demo uses simulated data. [Notes](canvas-proof-of-concept.md) |
+| T-04: Academic workflow map | Julio | In progress | [Map](academic-workflow.md) of the six stages of an assignment. |
+| US-37: Calm design, one colour | Julio | In progress | The accent colour marks only the most urgent task. |
+| US-44: Grade tracking | Cesar | Done | Add your own grades; Aryon shows your average with the Canvas grades. |
+| US-45: Absence tracker | Cesar | Done | Hours you can still miss per course (20% of 15 weeks). Hours missed are typed in by hand. |
+| US-46: Board style Week view | Julio | In progress | One column per day with task cards. |
+| US-47: Light and dark mode | Julio | In progress | The theme choice is remembered. |
+| US-48: Focus dashboard | Julio | In progress | Upcoming exams, top 3 priorities, and course progress with grades. |
+| US-49: Top 3 priorities | Cesar | Done | Only the 3 most urgent tasks, with course, deadline, priority and status. |
+| US-50: Task preview | Julio | In progress | Hover or tap a card in Week to see its brief, instructions and requirements. |
+| US-51: Course completion percentage | Cesar | Done | Percentage and progress bar per course. |
+| US-52: Course colour and emoji | Julio | In progress | The same colour and emoji for each course in every view. |
+| US-53: Upcoming exams | Cesar | Done | Exams in the next 30 days with days left. Canvas has no exam type, so Aryon guesses from quizzes and the title. |
+| US-54: Grades from Canvas | Cesar | Done | Course and assignment grades the teacher has released. |
+
