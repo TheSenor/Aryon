@@ -21,7 +21,7 @@ export type AbsenceSummary = {
   allowed: number;
   /** Hours still free to miss; 0 once over the limit. */
   left: number;
-  /** Hours missed as a share of the term, 0 to 100, as ESIC shows it. */
+  /** Hours missed as a share of the term, 0 to 100, as university portals show it. */
   usedPercent: number;
   status: "ok" | "close" | "over";
 };

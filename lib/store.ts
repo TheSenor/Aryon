@@ -126,10 +126,12 @@ export function setDone(id: string, done: boolean) {
   write({ ...state, items: state.items.map((item) => (item.id === id ? { ...item, done } : item)) });
 }
 
-export function addTask(task: Pick<Item, "title" | "course" | "due">) {
+/** Adds a task the student typed. Returns its id. */
+export function addTask(task: Pick<Item, "title" | "course" | "due">): string {
   const state = read();
   const item: Item = { ...task, id: `manual-${Date.now()}`, allDay: false, source: "manual", url: null, done: false };
   write({ ...state, items: tidy([...state.items, item]) });
+  return item.id;
 }
 
 export function setAbsence(course: string, absence: Absence) {
