@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import { topPriorities } from "../../lib/priorities.ts";
+import type { State } from "../../lib/store.ts";
 import type { Item } from "../../lib/items.ts";
 import { setDone, useStore } from "../../lib/store.ts";
 import { AddTask } from "./add-task.tsx";
@@ -15,10 +17,18 @@ const TABS = [
   { href: "/courses", label: "Courses", icon: "M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2Zm0 0v14" },
 ];
 
-type AppData = { items: Item[]; now: Date; finish: (item: Item) => void };
+type AppData = {
+  items: Item[];
+  allItems: Item[];
+  courseOrder: string[];
+  courseGrades: State["courseGrades"];
+  urgentId?: string;
+  now: Date;
+  finish: (item: Item) => void;
+};
 const Data = createContext<AppData | null>(null);
 
-/** The unfinished items, nearest first, and the current time. */
+/** items retains the unfinished list for existing views. allItems includes completed work. */
 export const useApp = () => useContext(Data)!;
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -56,9 +66,11 @@ export function Shell({ children }: { children: ReactNode }) {
     setFinished(null);
   };
 
+  const items = state.items.filter(item => !item.done);
+  const urgentId = topPriorities(items, now.getTime(), 1)[0]?.item.id;
   return (
-    <Data value={{ items: state.items.filter((item) => !item.done), now, finish }}>
-      <main>{children}</main>
+    <Data value={{ items, allItems: state.items, courseOrder: state.courseOrder, courseGrades: state.courseGrades, urgentId, now, finish }}>
+      <main className={path === "/week" ? "week-layout" : undefined}>{children}</main>
       <div className="toast" role="status">
         {finished && <p><span>Done: {finished.title}</span><button onClick={undo}>Undo</button></p>}
       </div>

@@ -65,6 +65,12 @@ export function parseFeed(ics: string): ImportedItem[] {
     const summary = text(event.summary);
     const [, title, course] = /^(.*)\[([^[\]]+)\]$/s.exec(summary) ?? [];
     const link = text(event.url);
+    const description = text(event.description);
+    const [body, requirements] = description.split(/(?:^|\n)\s*(?:submission requirements|requisitos de entrega)\s*:\s*/i, 2);
+    const [overview, labelledInstructions] = body.split(/(?:^|\n)\s*(?:instructions|instrucciones)\s*:\s*/i, 2);
+    const [first, ...paragraphs] = overview.trim().split(/\n\s*\n/);
+    const brief = labelledInstructions == null ? first : overview.trim();
+    const instructions = (labelledInstructions ?? paragraphs.join("\n\n")).trim();
     const isDate = event.datetype === "date";
     // Canvas exports assignments due at 23:59 as a plain date.
     const isAssignment = uid.includes("assignment");
@@ -75,6 +81,10 @@ export function parseFeed(ics: string): ImportedItem[] {
       course: course?.trim() || "Other",
       due: isDate ? `${day}T23:59` : start.tz ? start.toISOString() : `${day}T${formatTime(start)}`,
       allDay: isDate && !isAssignment,
+      ...(brief && { brief }),
+      ...(instructions && { instructions }),
+      ...(requirements?.trim() && { submissionRequirements: requirements.trim() }),
+      ...(event.categories?.some(category => /^(exam|quiz|examen)$/i.test(String(category))) && { isExam: true }),
       url: /^https?:\/\//i.test(link) ? link : null,
     });
   }

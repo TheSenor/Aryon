@@ -51,8 +51,8 @@ export function ThemePicker() {
         <meta name="theme-color" content="#172b3b" media={theme === "system" ? "(prefers-color-scheme: dark)" : undefined} />
       )}
       <label className="theme-picker">
-        Theme
-        <select value={theme} onChange={(event) => choose(event.currentTarget.value)}>
+        <span id="theme-label">Theme</span>
+        <select aria-labelledby="theme-label" value={theme} onChange={(event) => choose(event.currentTarget.value)}>
           <option value="system">System</option>
           <option value="light">Light</option>
           <option value="dark">Dark</option>

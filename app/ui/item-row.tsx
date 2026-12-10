@@ -1,16 +1,18 @@
 "use client";
 
-import { formatDue, HOUR } from "../../lib/dates.ts";
+import { formatDue } from "../../lib/dates.ts";
 import { dueTime } from "../../lib/items.ts";
 import type { Item } from "../../lib/items.ts";
+import { CourseBadge } from "./course-badge.tsx";
 import { useApp } from "./shell.tsx";
 
-/** The exact due time, in the urgent colour during the last 24 hours. */
+/** Use the urgency accent only for the first unfinished priority. */
 export function Due({ item }: { item: Item }) {
-  const left = dueTime(item) - useApp().now.getTime();
+  const { now, urgentId } = useApp();
+  const left = dueTime(item) - now.getTime();
   return (
-    <span className="due" data-urgent={left >= 0 && left < 24 * HOUR}>
-      {left < 0 && "Past due: "}{formatDue(item)}
+    <span className="due" data-urgent={item.id === urgentId}>
+      {!item.done && left < 0 && "Past due: "}{formatDue(item)}
     </span>
   );
 }
@@ -29,7 +31,7 @@ export function ItemRow({ item, hideCourse }: { item: Item; hideCourse?: boolean
     <li className="row">
       <div>
         <p className="name">{item.title}</p>
-        {!hideCourse && <p className="course">{item.course}</p>}
+        {!hideCourse && <CourseBadge course={item.course} />}
         <Due item={item} />
         <CanvasLink item={item} />
       </div>

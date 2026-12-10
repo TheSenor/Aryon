@@ -7,6 +7,7 @@ UID:event-assignment-101
 DTSTAMP:20260101T000000Z
 DTSTART;VALUE=DATE:20260101
 SUMMARY:Reading response: Porter’s five forces [Marketing Plan]
+DESCRIPTION:Apply Porter’s five forces to an industry of your choice.
 END:VEVENT
 BEGIN:VEVENT
 UID:event-assignment-102
@@ -31,6 +32,7 @@ UID:event-assignment-104
 DTSTAMP:20260101T000000Z
 DTSTART:20260103T170000Z
 SUMMARY:Lab report: regression [Data Analysis]
+DESCRIPTION:Explain the relationship between the two sample variables.
 END:VEVENT
 BEGIN:VEVENT
 UID:event-assignment-105
@@ -79,5 +81,12 @@ UID:event-assignment-112
 DTSTAMP:20260101T000000Z
 DTSTART;VALUE=DATE:20260119
 SUMMARY:Library books due back
+END:VEVENT
+BEGIN:VEVENT
+UID:event-assignment-113
+DTSTAMP:20251229T120000Z
+DTSTART:20251229T120000Z
+SUMMARY:Market segmentation exercise [Marketing Plan]
+DESCRIPTION:Identify two customer segments and compare their needs.
 END:VEVENT
 END:VCALENDAR

@@ -1,26 +1,30 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { extendCourseOrder } from "./course-identity.ts";
 import { mergeImport, tidy } from "./items.ts";
 import type { ImportedItem, Item } from "./items.ts";
 
 /** The academic data Aryon saves on this device. */
 export type State = {
   items: Item[];
+  courseOrder: string[];
+  courseGrades: { course: string; grade: string }[];
   /** The Canvas feed link, "sample", or null before the first import. */
   feed: string | null;
   updatedAt: string | null;
 };
 
 const KEY = "aryon";
-const EMPTY: State = { items: [], feed: null, updatedAt: null };
+const EMPTY: State = { items: [], courseOrder: [], courseGrades: [], feed: null, updatedAt: null };
 const listeners = new Set<() => void>();
 let current: State | null = null;
 
 function read(): State {
   if (!current) {
     try {
-      current = { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
+      const saved: State = { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
+      current = { ...saved, courseOrder: extendCourseOrder(saved.courseOrder, saved.items) };
     } catch {
       current = EMPTY;
     }
@@ -29,9 +33,9 @@ function read(): State {
 }
 
 function write(state: State) {
-  current = state;
+  current = { ...state, courseOrder: extendCourseOrder(state.courseOrder, state.items) };
   try {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    localStorage.setItem(KEY, JSON.stringify(current));
   } catch {
     // Storage is full or blocked: keep working until the page closes.
   }
@@ -58,6 +62,7 @@ export const useStore = () => useSyncExternalStore<State | null>(subscribe, read
 /** Imports a feed link or "sample". Returns a message if it failed and changed nothing. */
 export async function importFeed(feed: string): Promise<string | null> {
   let items: ImportedItem[];
+  let courseGrades: State["courseGrades"];
   try {
     const response = await fetch("/api/import", {
       method: "POST",
@@ -67,10 +72,12 @@ export async function importFeed(feed: string): Promise<string | null> {
     const result = await response.json();
     if (!response.ok) return result.error;
     items = result.items;
+    courseGrades = result.courseGrades ?? [];
   } catch {
     return "Aryon couldn’t connect. Check your internet and try again.";
   }
-  write({ items: mergeImport(read().items, items), feed, updatedAt: new Date().toISOString() });
+  const state = read();
+  write({ ...state, items: mergeImport(state.items, items), courseGrades, feed, updatedAt: new Date().toISOString() });
   return null;
 }
 

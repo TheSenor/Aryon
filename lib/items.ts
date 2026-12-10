@@ -12,9 +12,15 @@ export type Item = {
   source: "canvas" | "manual";
   url: string | null;
   done: boolean;
+  brief?: string;
+  instructions?: string;
+  submissionRequirements?: string;
+  isExam?: boolean;
+  /** A released grade supplied by the source, including a score of zero. */
+  grade?: string;
 };
 
-export type ImportedItem = Omit<Item, "source" | "done">;
+export type ImportedItem = Omit<Item, "source" | "done"> & { completed?: boolean };
 
 const clean = (text: string) => text.trim().replace(/\s+/g, " ").toLowerCase();
 
@@ -40,7 +46,7 @@ export function mergeImport(existing: Item[], imported: ImportedItem[]): Item[] 
   const canvas = imported.map((item): Item => ({
     ...item,
     source: "canvas",
-    done: done.has(item.id) || done.has(sameItemKey(item)),
+    done: item.completed === true || done.has(item.id) || done.has(sameItemKey(item)),
   }));
   return tidy([...canvas, ...existing.filter((item) => item.source === "manual")]);
 }

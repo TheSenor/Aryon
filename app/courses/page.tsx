@@ -4,16 +4,15 @@ import { dueTime } from "../../lib/items.ts";
 import type { Item } from "../../lib/items.ts";
 import { courseProgress } from "../../lib/progress.ts";
 import type { CourseProgress } from "../../lib/progress.ts";
-import { useStore } from "../../lib/store.ts";
+import { CourseBadge } from "../ui/course-badge.tsx";
 import { ProgressCard } from "../ui/course-progress.tsx";
 import { ItemRow } from "../ui/item-row.tsx";
 import { useApp } from "../ui/shell.tsx";
 
 export default function Courses() {
-  const { items } = useApp();
-  // Progress counts done work too, so it reads every item, not only the unfinished ones.
-  const progress = new Map(courseProgress(useStore()?.items ?? []).map((p) => [p.course, p]));
-  const names = [...new Set(items.map((item) => item.course))].sort((a, b) => a.localeCompare(b));
+  const { items, allItems } = useApp();
+  const progress = new Map(courseProgress(allItems).map((p) => [p.course, p]));
+  const names = [...new Set(allItems.map((item) => item.course))].sort((a, b) => a.localeCompare(b));
   return (
     <>
       <h1>Courses</h1>
@@ -31,8 +30,9 @@ function Course({ name, items, progress }: { name: string; items: Item[]; progre
   const upcoming = items.slice(past.length);
   return (
     <details className="group" name="course">
-      <summary><h2>{name}</h2><span>{upcoming.length} due</span></summary>
+      <summary><h2><CourseBadge course={name} /></h2><span>{upcoming.length} due</span></summary>
       {progress && <ProgressCard progress={progress} />}
+      {!items.length && <p className="empty">All work is complete.</p>}
       <ul>{upcoming.map((item) => <ItemRow key={item.id} item={item} hideCourse />)}</ul>
       {past.length > 0 && (
         <>

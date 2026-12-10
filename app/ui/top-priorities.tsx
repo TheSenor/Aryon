@@ -4,6 +4,7 @@ import Link from "next/link";
 import { dueIn, topPriorities } from "../../lib/priorities.ts";
 import type { Ranked } from "../../lib/priorities.ts";
 import { CanvasLink, DoneButton, Due } from "./item-row.tsx";
+import { CourseBadge } from "./course-badge.tsx";
 import { useApp } from "./shell.tsx";
 
 /** "Due tonight", "Due tomorrow", or "Overdue": how soon, in words. */
@@ -26,23 +27,18 @@ function Meta({ item, priority, status, withWhen = true }: Ranked & { withWhen?:
   );
 }
 
-/**
- * US-49: the 3 most urgent tasks, so Focus never shows the whole pile.
- * No accent colour: the first task carries a solid ink chip saying how soon
- * it's due, and near deadlines are set in bold (US-37 keeps the screen calm).
- * A standalone block, ready to move into Julio's Focus dashboard (US-48).
- */
+/** The three highest priorities in the Focus dashboard. */
 export function TopPriorities() {
   const { items, now } = useApp();
   const [first, ...rest] = topPriorities(items, now.getTime());
 
   return (
     <section className="top" aria-labelledby="top-title">
-      <h2 id="top-title" className="section">Your top 3</h2>
+      <h2 id="top-title" className="section">Top 3 priorities</h2>
       {first ? (
         <ol>
           <li className="next">
-            <p className="course">{first.item.course}</p>
+            <CourseBadge course={first.item.course} />
             <h3>{first.item.title}</h3>
             <p className="when"><When {...first} /></p>
             <Due item={first.item} />
@@ -53,7 +49,7 @@ export function TopPriorities() {
             <li key={ranked.item.id} className="row">
               <span className="rank" aria-hidden="true">{i + 2}</span>
               <div>
-                <p className="course">{ranked.item.course}</p>
+                <CourseBadge course={ranked.item.course} />
                 <p className="name">{ranked.item.title}</p>
                 <Due item={ranked.item} />
                 <Meta {...ranked} />

@@ -51,7 +51,7 @@ test("accepts a real feed, also as webcal", async () => {
 
 test("sample data starts today and contains one duplicate", () => {
   const items = parseFeed(shiftSample(readFileSync("sample/canvas.ics", "utf8"), new Date("2026-12-04T12:00:00Z")));
-  assert.equal(items.length, 13);
+  assert.equal(items.length, 14);
   assert.equal(items[0]!.due, "2026-12-04T23:59");
   assert.equal(items.filter((i) => i.title === "Problem set 4").length, 2);
 });
