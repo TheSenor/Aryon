@@ -1,29 +1,29 @@
 # Academic workflow
 
-A student can discover a deadline, understand the assignment and plan it in Aryon. The following map follows one assignment from its arrival in Canvas to its submission. The current column describes the app delivered in Sprint 2.
+This map follows one assignment from the moment it arrives from Canvas to the moment it is submitted. The middle column describes Aryon as it is at the end of Sprint 2, after the redesign. The last column lists the stories we have planned for later.
 
 | Stage | What the student can do in Aryon today | Planned next step |
 | --- | --- | --- |
-| Discover | Import the Canvas calendar (US-01), see deadlines immediately (US-04) and refresh the feed (US-10). Focus highlights the next priorities (US-48, US-49). | US-55 marks newly imported assignments until opened. |
-| Understand | Open a Week card in place (US-50) to read its brief, instructions, submission requirements and deadline when the source provides them. The course colour and emoji identify the subject (US-52). | US-58 will carry the same published requirements into the final review checklist. |
-| Plan | Compare due dates on the seven-day board (US-18, US-46), check upcoming exams in Focus (US-48, US-53) and add a personal task (US-26). | US-56 breaks an assignment into dated steps that appear under the assignment and on the board. |
-| Do | Work on the assignment in the relevant study tool. Use Focus priorities (US-49), then mark work complete or undo that action (US-09). | US-56 and US-57 track individual steps and show assignment-level progress in Week and Focus. |
-| Review | Reopen the preview to compare the work against available instructions (US-50). Focus shows course completion (US-51) and grades where supplied (US-54). | US-58 adds a requirement-by-requirement checklist and a ready-to-submit state. |
-| Submit | Follow the assignment link to Canvas when available, submit there and check the receipt there. Aryon’s completion marker (US-09) records the student’s own progress. | US-59 previews the files and destination, asks for the student’s confirmation and then shows the Canvas receipt. |
+| Discover | Import the Canvas calendar or connect Canvas (US-01, T-03), see deadlines right away (US-04) and refresh them (US-10). Today opens with a short briefing (US-60) and lists what to do next in order, with the reason for each (US-48, US-61). Alerts flag late and soon-due work (US-66). | US-55 marks newly imported assignments until the student opens them. |
+| Understand | Hover over a Week card to preview its brief, instructions and submission requirements (US-50), or open the task to read everything (US-67). The course's colour and icon identify the subject anywhere in the app (US-52), and a coloured label shows the kind of work (US-68). | US-58 will turn the published requirements into a review checklist. |
+| Plan | See the week as a calendar of cards (US-46, US-69) and drag work onto the day you will do it (US-63). Spread study sessions before an exam (US-65), and add your own tasks (US-26). | Plans in later sprints build on these days and steps. |
+| Do | Split an assignment into steps and track them (US-56, US-57). Work on one task with the focus timer, which logs the time spent (US-62). Mark the work done, with undo (US-09). | Nothing new planned yet. |
+| Review | Open the task again to compare your work against its brief and requirements (US-67). Today and Courses show each course's progress and grades (US-48, US-51, US-54, US-44). | US-58 adds a requirement-by-requirement checklist and a ready-to-submit state. |
+| Submit | Open the assignment in Canvas from its details (US-13), submit there and check the receipt there. Marking it done in Aryon records your own progress (US-09). | US-59 previews the files and destination, asks the student to confirm and shows the Canvas receipt. |
 
 ## Navigation sketch
 
 ```mermaid
 flowchart LR
-    A["Discover · Focus"] --> B["Understand · Week card preview"]
-    B --> C["Plan · Week board"]
-    C --> D["Do · task or future assignment steps"]
-    D --> E["Review · preview or future checklist"]
-    E --> F["Submit · Canvas today, confirmed handoff later"]
+    A["Discover · Today briefing and Do next"] --> B["Understand · Week preview and task details"]
+    B --> C["Plan · drag onto a Week day, study plan"]
+    C --> D["Do · steps and focus timer"]
+    D --> E["Review · task details, course progress and grades"]
+    E --> F["Submit · Open in Canvas today, confirmed handoff later"]
 ```
 
-Focus, Week and Courses remain the entry points. The planned steps and review checklist would open from the same assignment, with a way back to its original day. Submitting through Aryon would require a separate confirmation.
+Today, Week, Focus and Courses remain the entry points, and every stage opens the same task details. The future review checklist would open from there, and submitting through Aryon would always ask the student to confirm first.
 
 ## Product Owner review
 
-Prepared for David's Sprint Review. Follow a sample assignment from its first appearance in Focus to its Week preview, then trace the future review and submission steps in the sketch. David's decision on the map is pending.
+Updated on 12 Dec 2026 to match the redesigned app. David reviews the map at the Sprint Review: follow a sample assignment from Today's "Do next" to its Week preview and its details, then trace the future review and submission steps in the sketch.

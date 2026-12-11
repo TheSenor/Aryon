@@ -4,6 +4,7 @@ import { Pause, Play, RotateCcw, SkipForward, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { focusMinutesFor, focusMinutesOn } from "../../lib/alerts.ts";
+import { useT } from "../ui/lang.tsx";
 import { logSession, toggleStep } from "../../lib/store.ts";
 import { NumberTicker, TimerRing } from "../ui/fx.tsx";
 import { useApp } from "../ui/shell.tsx";
@@ -22,6 +23,7 @@ export default function FocusPage() {
  */
 function Focus() {
   const { state, now, ranked, complete } = useApp();
+  const t = useT();
   const router = useRouter();
   const params = useSearchParams();
   const [itemId, setItemId] = useState<string | null>(() => params.get("item") ?? ranked[0]?.item.id ?? null);
@@ -68,7 +70,7 @@ function Focus() {
       if (phase === "focus") {
         if (startedAt.current) logSession(itemId, lengths.focus / 60, startedAt.current);
         startedAt.current = null;
-        if (typeof Notification !== "undefined" && Notification.permission === "granted") new Notification("Focus session done", { body: "Time for a short break." });
+        if (typeof Notification !== "undefined" && Notification.permission === "granted") new Notification(t.focus.sessionDone, { body: t.focus.breakTime });
         setPhase("break");
         setLeft(lengths.break);
       } else {
@@ -77,7 +79,7 @@ function Focus() {
       }
     }, 250);
     return () => clearInterval(tick);
-  }, [running, phase, itemId, lengths.focus, lengths.break]);
+  }, [running, phase, itemId, lengths.focus, lengths.break, t]);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -90,9 +92,9 @@ function Focus() {
   }, [toggle, leave]);
 
   useEffect(() => {
-    document.title = running ? `${clock(left)} · ${phase === "focus" ? "Focus" : "Break"} · Aryon` : "Aryon";
+    document.title = running ? `${clock(left)} · ${phase === "focus" ? t.focus.focus : t.focus.break} · Aryon` : "Aryon";
     return () => { document.title = "Aryon"; };
-  }, [left, running, phase]);
+  }, [left, running, phase, t]);
 
   function reset() {
     logElapsed();
@@ -109,11 +111,11 @@ function Focus() {
     setLeft(lengths[next]);
   }
 
-  function finishTask() {
+  function finishTask(from: HTMLElement) {
     if (!item) return;
     logElapsed();
     setRunning(false);
-    complete(item);
+    complete(item, from);
     setCleared(true);
   }
 
@@ -125,18 +127,18 @@ function Focus() {
   return (
     <div className="focus-room">
       <div className="focus-top">
-        <span className="phase">{phase === "focus" ? "Focus" : "Break"} · {Math.round(total / 60)} min</span>
-        <button type="button" className="btn ghost" onClick={leave}><X size={16} aria-hidden="true" />Leave focus <kbd>Esc</kbd></button>
+        <span className="phase">{phase === "focus" ? t.focus.focus : t.focus.break} · {Math.round(total / 60)} min</span>
+        <button type="button" className="btn ghost" onClick={leave}><X size={16} aria-hidden="true" />{t.focus.leave} <kbd>Esc</kbd></button>
       </div>
 
       <div className="focus-center">
         <div className="focus-task">
           {cleared && item ? (
             <>
-              <h1>The desk is clear.</h1>
-              <p style={{ color: "var(--quiet)" }}>“{item.title}” is done.</p>
+              <h1>{t.focus.clear}</h1>
+              <p style={{ color: "var(--quiet)" }}>{t.focus.isDone(item.title)}</p>
               <button type="button" className="btn" onClick={() => { setCleared(false); setItemId(ranked.find((r) => r.item.id !== item.id)?.item.id ?? null); }}>
-                Next task
+                {t.focus.nextTask}
               </button>
             </>
           ) : item ? (
@@ -145,33 +147,33 @@ function Focus() {
               <div className="desk-meta" style={{ justifyContent: "center" }}><CourseTag course={item.course} /><Slip item={item} /></div>
             </>
           ) : (
-            <h1>Nothing to focus on. Enjoy the quiet.</h1>
+            <h1>{t.focus.nothing}</h1>
           )}
-          <label className="visually-hidden" htmlFor="focus-item">Task to focus on</label>
+          <label className="visually-hidden" htmlFor="focus-item">{t.focus.taskToFocus}</label>
           <select id="focus-item" className="input" value={itemId ?? ""} onChange={(e) => { logElapsed(); setCleared(false); setItemId(e.currentTarget.value || null); }}>
-            <option value="">No particular task</option>
+            <option value="">{t.focus.noTask}</option>
             {ranked.map(({ item: option }) => <option key={option.id} value={option.id}>{option.title}</option>)}
           </select>
         </div>
 
         <TimerRing progress={1 - left / total} phase={phase}>
           <p className="clock" role="timer" aria-live="off">{clock(left)}</p>
-          <p className="of">{running ? (phase === "focus" ? "focusing" : "on a break") : "paused"}</p>
+          <p className="of">{running ? (phase === "focus" ? t.focus.focusing : t.focus.onBreak) : t.focus.paused}</p>
         </TimerRing>
 
         <div className="focus-controls">
-          <button type="button" className="btn icon" onClick={reset} aria-label="Reset timer"><RotateCcw size={16} /></button>
+          <button type="button" className="btn icon" onClick={reset} aria-label={t.focus.reset}><RotateCcw size={16} /></button>
           <button type="button" className="btn primary" onClick={toggle}>
-            {running ? <><Pause size={16} aria-hidden="true" />Pause</> : <><Play size={16} aria-hidden="true" />{left < total ? "Resume" : "Start"}</>}
+            {running ? <><Pause size={16} aria-hidden="true" />{t.focus.pause}</> : <><Play size={16} aria-hidden="true" />{left < total ? t.focus.resume : t.focus.start}</>}
             <kbd style={{ marginLeft: "0.25rem", background: "transparent", color: "inherit", borderColor: "currentColor", opacity: 0.6 }}>Space</kbd>
           </button>
-          <button type="button" className="btn icon" onClick={skip} aria-label={phase === "focus" ? "Skip to break" : "Skip break"}><SkipForward size={16} /></button>
+          <button type="button" className="btn icon" onClick={skip} aria-label={phase === "focus" ? t.focus.skipToBreak : t.focus.skipBreak}><SkipForward size={16} /></button>
         </div>
 
         {item && !cleared && (
           <div className="focus-steps">
             {steps.length > 0 && (
-              <ul className="steps" aria-label="Steps">
+              <ul className="steps" aria-label={t.focus.steps}>
                 {steps.map((step) => (
                   <li key={step.id} className="step" data-done={step.done} style={{ gridTemplateColumns: "auto 1fr" }}>
                     <Check done={step.done} label={step.title} onToggle={() => toggleStep(item.id, step.id)} />
@@ -181,15 +183,15 @@ function Focus() {
               </ul>
             )}
             <div style={{ display: "flex", justifyContent: "center", marginTop: "1rem" }}>
-              <button type="button" className="btn" onClick={finishTask}>Mark task done</button>
+              <button type="button" className="btn" onClick={(event) => finishTask(event.currentTarget)}>{t.focus.markTaskDone}</button>
             </div>
           </div>
         )}
       </div>
 
       <div className="focus-foot">
-        <span>Today <NumberTicker value={today} /> min</span>
-        {item && <span>On this task <NumberTicker value={onTask} /> min</span>}
+        <span>{t.focus.todayMin} <NumberTicker value={today} /> min</span>
+        {item && <span>{t.focus.onTask} <NumberTicker value={onTask} /> min</span>}
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 import { HOUR } from "./dates.ts";
+import { msg } from "./i18n.ts";
 import { dueTime } from "./items.ts";
 import type { Item } from "./items.ts";
 
@@ -24,12 +25,13 @@ export function priorityOf(item: Pick<Item, "due">, now: number): Priority {
 /** How soon, in words a student would use: "Due tonight", "Due tomorrow", "Due in 3 days". */
 export function dueIn(item: Pick<Item, "due">, now: Date): string {
   const due = new Date(item.due);
-  if (due.getTime() < now.getTime()) return "Late";
+  const words = msg().due;
+  if (due.getTime() < now.getTime()) return words.late;
   const day = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
   const days = Math.round((day(due) - day(now)) / (24 * HOUR));
-  if (days === 0) return due.getHours() >= 18 ? "Due tonight" : "Due today";
-  if (days === 1) return "Due tomorrow";
-  return `Due in ${days} days`;
+  if (days === 0) return due.getHours() >= 18 ? words.tonight : words.today;
+  if (days === 1) return words.tomorrow;
+  return words.inDays(days);
 }
 
 /**

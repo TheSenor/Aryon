@@ -5,6 +5,7 @@ import { prepareImportedItem } from "./assignment-details.ts";
 import { extendCourseOrder } from "./course-identity.ts";
 import { mergeImport, tidy } from "./items.ts";
 import { DEFAULT_RULES } from "./absences.ts";
+import { translateProblem } from "./i18n.ts";
 import type { Absence, AbsenceRules } from "./absences.ts";
 import type { FocusSession } from "./alerts.ts";
 import type { MyGrade } from "./grades.ts";
@@ -108,13 +109,13 @@ export async function importFeed(feed: string): Promise<string | null> {
       body: JSON.stringify({ feed }),
     });
     const result = await response.json();
-    if (!response.ok) return result.error;
+    if (!response.ok) return translateProblem(result.error);
     items = (result.items as ImportedItem[]).map(prepareImportedItem);
     grades = result.grades ?? [];
     simulated = !!result.simulated;
     notice = result.notice;
   } catch {
-    return "Aryon couldn’t connect. Check your internet and try again.";
+    return translateProblem("Aryon couldn’t connect. Check your internet and try again.");
   }
   const state = read();
   write({ ...state, items: mergeImport(state.items, items), feed, updatedAt: new Date().toISOString(), grades, simulated, notice });
@@ -190,6 +191,11 @@ export function addSteps(id: string, steps: { title: string; day?: string }[]) {
     ...plan,
     steps: [...(plan.steps ?? []), ...steps.map((step, i): Step => ({ id: `step-${stamp}-${i}`, title: step.title, done: false, ...(step.day && { day: step.day }) }))],
   }));
+}
+
+/** The student's own notes on a task. Empty notes are dropped, so the plan stays small. */
+export function setNotes(id: string, notes: string) {
+  updatePlan(id, ({ notes: _old, ...plan }) => (notes.trim() ? { ...plan, notes } : plan));
 }
 
 export function toggleStep(id: string, stepId: string) {

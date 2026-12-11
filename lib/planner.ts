@@ -1,4 +1,5 @@
-import { dateField, HOUR, isSameDay } from "./dates.ts";
+import { dateField, HOUR, isSameDay, locale } from "./dates.ts";
+import { msg } from "./i18n.ts";
 import { isExam } from "./exams.ts";
 import { dueTime } from "./items.ts";
 import type { Item } from "./items.ts";
@@ -9,7 +10,11 @@ import { OVERDUE_WINDOW } from "./priorities.ts";
  * so a Canvas refresh never overwrites it (product principle 5).
  */
 export type Step = { id: string; title: string; done: boolean; /** "2026-12-14" */ day?: string };
-export type Plan = { /** The day the student plans to work on it, "2026-12-14". */ day?: string; steps?: Step[] };
+export type Plan = {
+  /** The day the student plans to work on it, "2026-12-14". */ day?: string;
+  steps?: Step[];
+  /** The student's own notes on the task, kept on this device. */ notes?: string;
+};
 export type Plans = Record<string, Plan>;
 
 const DAY = 24 * HOUR;
@@ -37,36 +42,37 @@ export type Scored = { item: Item; score: number; reasons: Reason[] };
 export function scoreItem(item: Item, now: number, plan?: Plan): Scored {
   const left = dueTime(item) - now;
   const reasons: Reason[] = [];
+  const words = msg().reasons;
   let score: number;
   if (left < 0) {
     score = 100;
-    reasons.push({ label: "Overdue", tone: "urgent" });
+    reasons.push({ label: words.overdue, tone: "urgent" });
   } else if (left < 24 * HOUR) {
     score = 85;
-    reasons.push({ label: "Due within 24 hours", tone: "urgent" });
+    reasons.push({ label: words.within24, tone: "urgent" });
   } else if (left < 48 * HOUR) {
     score = 65;
-    reasons.push({ label: "Due tomorrow or the day after", tone: "soon" });
+    reasons.push({ label: words.tomorrowOrAfter, tone: "soon" });
   } else if (left < 72 * HOUR) {
     score = 50;
-    reasons.push({ label: "Due within 3 days", tone: "soon" });
+    reasons.push({ label: words.within3, tone: "soon" });
   } else {
     const days = daysUntil(item, now);
     score = Math.max(5, 40 - days * 3);
-    reasons.push({ label: `Due in ${days} days`, tone: "calm" });
+    reasons.push({ label: words.inDays(days), tone: "calm" });
   }
   if (isExam(item) && left >= 0 && left < 10 * DAY) {
     score += 15;
-    reasons.push({ label: "Exam: needs study time", tone: "soon" });
+    reasons.push({ label: words.exam, tone: "soon" });
   }
   if (plan?.day && plan.day <= dateField(new Date(now))) {
     score += 20;
-    reasons.push({ label: plan.day === dateField(new Date(now)) ? "Planned for today" : "Planned earlier, not done", tone: "plan" });
+    reasons.push({ label: plan.day === dateField(new Date(now)) ? words.plannedToday : words.plannedEarlier, tone: "plan" });
   }
   const progress = stepProgress(plan);
   if (progress && progress.done > 0 && progress.done < progress.total) {
     score += 5;
-    reasons.push({ label: `Started: ${progress.done} of ${progress.total} steps`, tone: "plan" });
+    reasons.push({ label: words.started(progress.done, progress.total), tone: "plan" });
   }
   return { item, score, reasons };
 }
@@ -122,8 +128,6 @@ export function suggestStudyDays(exam: Item, items: Item[], plans: Plans, now: n
 
 export type Briefing = { greeting: string; headline: string; lines: string[] };
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-
 /**
  * The daily briefing, written from the student's own data by fixed rules.
  * Every sentence states a fact Aryon can show, never a guess.
@@ -131,7 +135,8 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 export function dailyBriefing(items: Item[], plans: Plans, now: Date, focusMinutesToday = 0): Briefing {
   const t = now.getTime();
   const hour = now.getHours();
-  const greeting = hour < 5 ? "Working late" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const words = msg().briefing;
+  const greeting = hour < 5 ? words.late : hour < 12 ? words.morning : hour < 18 ? words.afternoon : words.evening;
   const open = items.filter((item) => !item.done);
   const ranked = rankItems(open, plans, t);
   const overdue = ranked.filter((entry) => dueTime(entry.item) < t);
@@ -139,10 +144,10 @@ export function dailyBriefing(items: Item[], plans: Plans, now: Date, focusMinut
   const first = ranked[0];
 
   let headline: string;
-  if (!first) headline = "Nothing is due. Your week is clear.";
-  else if (overdue.length) headline = `${plural(overdue.length, "task")} overdue. Clear those first.`;
-  else if (next48.length) headline = `${plural(next48.length, "deadline")} in the next 48 hours.`;
-  else headline = "A lighter stretch. A good time to get ahead.";
+  if (!first) headline = words.clear;
+  else if (overdue.length) headline = words.overdue(overdue.length);
+  else if (next48.length) headline = words.next48(next48.length);
+  else headline = words.lighter;
 
   const lines: string[] = [];
   const exams = open
@@ -151,28 +156,39 @@ export function dailyBriefing(items: Item[], plans: Plans, now: Date, focusMinut
   if (exams[0]) {
     const days = daysUntil(exams[0], t);
     const studied = (plans[exams[0].id]?.steps ?? []).length;
-    lines.push(`${exams[0].title} (${exams[0].course.replace(/\s*[-–]\s*[A-Z]{2,6}\/\d{2}-\d{2}$/, "")}) is ${days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`}${studied ? `, with ${plural(studied, "study session")} planned.` : ". No study time planned yet."}`);
+    lines.push(words.exam(exams[0].title, exams[0].course.replace(/\s*[-–]\s*[A-Z]{2,6}\/\d{2}-\d{2}$/, ""), days, studied));
   }
   const week = weekLoad(open, plans, sevenDaysFrom(now));
   const heaviest = [...week].sort((a, b) => b.due.length - a.due.length)[0];
   if (heaviest && heaviest.heavy) {
-    const when = isSameDay(heaviest.day, now) ? "Today" : heaviest.day.toLocaleDateString("en-GB", { weekday: "long" });
-    lines.push(`${when} is your heaviest day, with ${heaviest.due.length} deadlines. Plan some of it earlier.`);
+    const day = heaviest.day.toLocaleDateString(locale(), { weekday: "long" });
+    const when = isSameDay(heaviest.day, now) ? words.today : day.charAt(0).toUpperCase() + day.slice(1);
+    lines.push(words.heaviest(when, heaviest.due.length));
   }
   const plannedToday = open.filter((item) => plans[item.id]?.day === dateField(now)).length;
-  if (plannedToday) lines.push(`You planned ${plural(plannedToday, "task")} for today.`);
-  if (focusMinutesToday > 0) lines.push(`${focusMinutesToday} minutes of focus so far today.`);
+  if (plannedToday) lines.push(words.planned(plannedToday));
+  if (focusMinutesToday > 0) lines.push(words.focus(focusMinutesToday));
   return { greeting, headline, lines };
 }
 
 const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+// Spanish too, so a student can type "vie 18:00" or "14 dic" in either language.
+const DIAS = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const plain = (word: string) => word.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+const monthOf = (word: string) => {
+  const lower = plain(word);
+  const en = MONTHS.findIndex((name) => lower.startsWith(name));
+  return en >= 0 ? en : MESES.findIndex((name) => lower.startsWith(name));
+};
 
 export type QuickAdd = { title: string; course: string | null; due: string | null };
 
 /**
  * Reads a one-line task like "Essay draft fri 18:00 #marketing".
- * Dates: today, tomorrow, a weekday (next one, today counts), "14 dec" or "14/12".
+ * Dates: today, tomorrow, a weekday (next one, today counts), "14 dec" or "14/12";
+ * the Spanish words work too (hoy, mañana, vie, 14 dic).
  * Times: "18:00", "6pm", "9am". "#name" picks the first known course that starts
  * with or contains it. Unknown words stay in the title.
  */
@@ -184,16 +200,17 @@ export function parseQuickAdd(text: string, courses: string[], now: Date): Quick
   let course: string | null = null;
   for (let i = 0; i < words.length; i++) {
     const word = words[i];
-    const lower = word.toLowerCase();
+    const lower = plain(word);
     const day = (offset: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
     if (word.startsWith("#") && word.length > 1) {
       const wanted = lower.slice(1).replaceAll("-", " ");
       course = courses.find((c) => c.toLowerCase().startsWith(wanted)) ?? courses.find((c) => c.toLowerCase().includes(wanted)) ?? word.slice(1);
       continue;
     }
-    if (lower === "today") { date = day(0); continue; }
-    if (lower === "tomorrow" || lower === "tmr") { date = day(1); continue; }
-    const weekday = WEEKDAYS.findIndex((name) => lower.length >= 3 && name.startsWith(lower));
+    if (lower === "today" || lower === "hoy") { date = day(0); continue; }
+    if (lower === "tomorrow" || lower === "tmr" || lower === "manana") { date = day(1); continue; }
+    const english = WEEKDAYS.findIndex((name) => lower.length >= 3 && name.startsWith(lower));
+    const weekday = english >= 0 ? english : DIAS.findIndex((name) => lower.length >= 3 && name.startsWith(lower));
     if (weekday >= 0) { date = day((weekday - now.getDay() + 7) % 7); continue; }
     const clock = /^(\d{1,2})(?::(\d{2}))?(am|pm)?$/.exec(lower);
     if (clock && (clock[2] || clock[3])) {
@@ -204,9 +221,9 @@ export function parseQuickAdd(text: string, courses: string[], now: Date): Quick
     }
     const slash = /^(\d{1,2})\/(\d{1,2})$/.exec(lower);
     if (slash) { date = futureDate(now, Number(slash[2]) - 1, Number(slash[1])); continue; }
-    const month = MONTHS.findIndex((name) => lower.startsWith(name) && lower.length <= 9);
+    const month = lower.length <= 10 ? monthOf(lower) : -1;
     if (/^\d{1,2}$/.test(lower) && i + 1 < words.length) {
-      const next = MONTHS.findIndex((name) => words[i + 1].toLowerCase().startsWith(name));
+      const next = monthOf(words[i + 1]);
       if (next >= 0) { date = futureDate(now, next, Number(lower)); i++; continue; }
     }
     if (month >= 0 && i + 1 < words.length && /^\d{1,2}$/.test(words[i + 1])) {

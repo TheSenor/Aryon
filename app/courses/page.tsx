@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "../ui/lang.tsx";
 import { ChevronRight } from "lucide-react";
 import { formatDue } from "../../lib/dates.ts";
 import { allGrades, courseGrade, formatPercent, gradedWork } from "../../lib/grades.ts";
@@ -15,6 +16,7 @@ import { CourseTag, NO_COURSE, TaskRow } from "../ui/task.tsx";
 /** Courses: one catalogue row per course. Open one for its work, grades and absences. */
 export default function Courses() {
   const { state, open } = useApp();
+  const t = useT();
   const progress = new Map(courseProgress(state.items).map((p) => [p.course, p]));
   const names = [...new Set([...state.items.map((item) => item.course), ...state.grades.map((grade) => grade.course)])]
     .filter((name) => name && name !== NO_COURSE)
@@ -24,16 +26,16 @@ export default function Courses() {
   return (
     <div className="page">
       <header className="page-head">
-        <h1>Courses</h1>
-        <p className="lede">Progress counts the Canvas assignments you’ve marked done.</p>
+        <h1>{t.coursesPage.title}</h1>
+        <p className="lede">{t.coursesPage.lede}</p>
       </header>
-      {names.length === 0 && <p className="empty-line">No courses yet.</p>}
+      {names.length === 0 && <p className="empty-line">{t.coursesPage.none}</p>}
       <div style={{ borderTop: "1px solid var(--rule)" }}>
         {names.map((name) => <Course key={name} name={name} items={open.filter((item) => item.course === name)} progress={progress.get(name)} />)}
       </div>
       {loose.length > 0 && (
         <section className="section" aria-labelledby="loose-title">
-          <h2 className="section-title" id="loose-title">Not linked to a course <span className="num">{loose.length}</span></h2>
+          <h2 className="section-title" id="loose-title">{t.coursesPage.notLinked} <span className="num">{loose.length}</span></h2>
           <ul className="rows">{loose.map((item) => <li key={item.id}><TaskRow item={item} hideCourse /></li>)}</ul>
         </section>
       )}
@@ -43,6 +45,7 @@ export default function Courses() {
 
 function Course({ name, items, progress }: { name: string; items: Item[]; progress?: CourseProgress }) {
   const { state, now } = useApp();
+  const t = useT();
   const grade = courseGrade(state.grades, name);
   const past = items.filter((item) => dueTime(item) < now.getTime());
   const upcoming = items.filter((item) => dueTime(item) >= now.getTime());
@@ -54,29 +57,29 @@ function Course({ name, items, progress }: { name: string; items: Item[]; progre
         <ChevronRight size={16} className="chev" aria-hidden="true" />
         <span className="cname">
           <strong><CourseTag course={name} /></strong>
-          <span>{next ? <>Next: {next.title} · <time>{formatDue(next)}</time></> : "Nothing due"}</span>
+          <span>{next ? <>{t.coursesPage.next}: {next.title} · <time>{formatDue(next)}</time></> : t.coursesPage.nothingDue}</span>
         </span>
         <span className="cstat">
           {progress && progress.total > 0 && (
             <>
-              <span><span className="num">{progress.done}/{progress.total}</span> done</span>
-              {progress.done > 0 && <span className="rule-meter" aria-hidden="true"><span style={{ width: `${progress.percent}%` }} /></span>}
+              <span><span className="num">{progress.done}/{progress.total}</span> {t.today.doneCount}</span>
+              {progress.done > 0 && <span className="rule-meter" aria-hidden="true"><span style={{ transform: `scaleX(${progress.percent / 100})` }} /></span>}
             </>
           )}
         </span>
         <span className="cstat">
-          {grade !== undefined && <span>Grade <span className="num">{grade === null ? "hidden" : formatPercent(grade)}</span></span>}
+          {grade !== undefined && <span>{t.coursesPage.grade} <span className="num">{grade === null ? t.coursesPage.hidden : formatPercent(grade)}</span></span>}
         </span>
       </summary>
       <div className="course-body">
-        <section aria-label={`${name} open work`}>
-          <h3>Open work</h3>
+        <section aria-label={`${name}: ${t.coursesPage.openWork}`}>
+          <h3>{t.coursesPage.openWork}</h3>
           {upcoming.length ? <ul className="rows">{upcoming.map((item) => <li key={item.id}><TaskRow item={item} hideCourse /></li>)}</ul>
-            : <p className="hint">Nothing left to do here.</p>}
+            : <p className="hint">{t.coursesPage.nothingLeft}</p>}
         </section>
         {past.length > 0 && (
-          <section aria-label={`${name} past due`}>
-            <h3>Past due, not marked done</h3>
+          <section aria-label={`${name}: ${t.coursesPage.pastDue}`}>
+            <h3>{t.coursesPage.pastDue}</h3>
             <ul className="rows">{past.map((item) => <li key={item.id}><TaskRow item={item} hideCourse /></li>)}</ul>
           </section>
         )}

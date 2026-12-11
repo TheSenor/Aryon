@@ -75,3 +75,47 @@ export function Settle({ children, id }: { children: ReactNode; id: string }) {
     </motion.div>
   );
 }
+
+const CONFETTI = ["var(--logo-blue)", "var(--logo-flame)", "var(--logo-ember)", "var(--green)"];
+
+/**
+ * A small burst of confetti in the logo's colours from the control that finished a task.
+ * Plain DOM and the Web Animations API, gone after a second; skipped for reduced motion.
+ */
+export function celebrate(from?: Element | null) {
+  if (typeof window === "undefined" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box = from?.isConnected ? from.getBoundingClientRect() : null;
+  const x = box ? box.left + box.width / 2 : innerWidth / 2;
+  const y = box ? box.top + box.height / 2 : innerHeight / 3;
+  const layer = document.createElement("div");
+  layer.className = "confetti";
+  layer.setAttribute("aria-hidden", "true");
+  document.body.append(layer);
+  for (let i = 0; i < 22; i++) {
+    const piece = document.createElement("i");
+    const angle = ((-90 + (Math.random() * 150 - 75)) * Math.PI) / 180;
+    const speed = 60 + Math.random() * 80;
+    const dx = Math.cos(angle) * speed;
+    const dy = Math.sin(angle) * speed;
+    const spin = (Math.random() - 0.5) * 540;
+    piece.style.left = `${x}px`;
+    piece.style.top = `${y}px`;
+    piece.style.background = CONFETTI[i % CONFETTI.length];
+    if (i % 3 === 0) piece.style.borderRadius = "50%";
+    layer.append(piece);
+    piece.animate(
+      [
+        { transform: "translate(-50%, -50%) scale(0.6)", opacity: 1 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${spin / 2}deg)`, opacity: 1, offset: 0.5 },
+        { transform: `translate(calc(-50% + ${dx * 1.25}px), calc(-50% + ${dy + 80}px)) rotate(${spin}deg)`, opacity: 0 },
+      ],
+      { duration: 850 + Math.random() * 300, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)", fill: "forwards" },
+    );
+  }
+  setTimeout(() => layer.remove(), 1300);
+}
+
+/** A placeholder line while something loads: the shape of what is coming, softly pulsing. */
+export function SkeletonLine({ width = "100%", height = "0.875rem" }: { width?: string; height?: string }) {
+  return <span className="skeleton" style={{ width, height }} aria-hidden="true" />;
+}

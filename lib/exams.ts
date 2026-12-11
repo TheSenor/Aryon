@@ -1,4 +1,5 @@
 import { HOUR } from "./dates.ts";
+import { msg } from "./i18n.ts";
 import { dueTime } from "./items.ts";
 import type { Item } from "./items.ts";
 import { taskType } from "./task-types.ts";
@@ -29,7 +30,7 @@ export function upcomingExams(items: Item[], now: number): UpcomingExam[] {
 }
 
 /** "Today", "Tomorrow", "In 5 days". */
-export const daysLeftLabel = (days: number) => (days === 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`);
+export const daysLeftLabel = (days: number) => msg().daysLeft(days);
 
 /** The courses to start studying for, in the order of their next exam. */
 export const coursesToStudy = (exams: UpcomingExam[]) => [...new Set(exams.map((exam) => exam.item.course))];

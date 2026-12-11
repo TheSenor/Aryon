@@ -78,8 +78,8 @@ export function ThemeColor() {
   const theme = useTheme();
   return (
     <>
-      {theme !== "dark" && <meta name="theme-color" content="#f1f6f4" media={theme === "system" ? "(prefers-color-scheme: light)" : undefined} />}
-      {theme !== "light" && <meta name="theme-color" content="#10201e" media={theme === "system" ? "(prefers-color-scheme: dark)" : undefined} />}
+      {theme !== "dark" && <meta name="theme-color" content="#f9fafd" media={theme === "system" ? "(prefers-color-scheme: light)" : undefined} />}
+      {theme !== "light" && <meta name="theme-color" content="#0e1428" media={theme === "system" ? "(prefers-color-scheme: dark)" : undefined} />}
     </>
   );
 }

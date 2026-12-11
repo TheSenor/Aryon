@@ -1,6 +1,7 @@
 import { absenceSummary } from "./absences.ts";
 import type { Absence, AbsenceRules } from "./absences.ts";
 import { HOUR } from "./dates.ts";
+import { msg } from "./i18n.ts";
 import { isExam } from "./exams.ts";
 import { dueTime } from "./items.ts";
 import type { Item } from "./items.ts";
@@ -24,17 +25,18 @@ export type Alert = {
 
 export function alerts(items: Item[], absences: Record<string, Absence>, now: number, rules?: AbsenceRules): Alert[] {
   const list: Alert[] = [];
+  const words = msg().alertText;
   for (const item of items) {
     if (item.done) continue;
     const left = dueTime(item) - now;
     if (left < 0 && left >= -OVERDUE_WINDOW) {
-      list.push({ id: `overdue-${item.id}`, kind: "overdue", title: item.title, detail: "Overdue, not marked done", itemId: item.id, course: item.course, rank: 0 });
+      list.push({ id: `overdue-${item.id}`, kind: "overdue", title: item.title, detail: words.overdue, itemId: item.id, course: item.course, rank: 0 });
     } else if (left >= 0 && left < 24 * HOUR) {
       const hours = Math.max(1, Math.round(left / HOUR));
-      list.push({ id: `soon-${item.id}`, kind: "due-soon", title: item.title, detail: `Due in ${hours} ${hours === 1 ? "hour" : "hours"}`, itemId: item.id, course: item.course, rank: 1 });
+      list.push({ id: `soon-${item.id}`, kind: "due-soon", title: item.title, detail: words.dueInHours(hours), itemId: item.id, course: item.course, rank: 1 });
     } else if (isExam(item) && left >= 24 * HOUR && left < 72 * HOUR) {
       const days = Math.round(left / (24 * HOUR));
-      list.push({ id: `exam-${item.id}`, kind: "exam", title: item.title, detail: `Exam in ${days} ${days === 1 ? "day" : "days"}`, itemId: item.id, course: item.course, rank: 2 });
+      list.push({ id: `exam-${item.id}`, kind: "exam", title: item.title, detail: words.examInDays(days), itemId: item.id, course: item.course, rank: 2 });
     }
   }
   for (const [course, absence] of Object.entries(absences)) {
@@ -42,8 +44,8 @@ export function alerts(items: Item[], absences: Record<string, Absence>, now: nu
     if (summary.status === "ok") continue;
     list.push({
       id: `absence-${course}`, kind: "absence", course, rank: 3,
-      title: summary.status === "over" ? `Over the absence limit in ${course}` : `Close to the absence limit in ${course}`,
-      detail: summary.status === "over" ? "You have missed more hours than allowed" : `${summary.left} h left you can miss`,
+      title: summary.status === "over" ? words.overAbsence(course) : words.nearAbsence(course),
+      detail: summary.status === "over" ? words.overDetail : words.leftDetail(summary.left),
     });
   }
   return list.sort((a, b) => a.rank - b.rank || a.title.localeCompare(b.title));
