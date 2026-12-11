@@ -14,9 +14,16 @@ const sample = async () => parseFeed(shiftSample(await readFile(join(process.cwd
  */
 const LOCAL = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
+const isLocal = (request: Request) => LOCAL.has(new URL(request.url).hostname) && !process.env.VERCEL;
+
+/** Whether this computer holds a Canvas token, so the app can connect by itself. Never reveals the token. */
+export async function GET(request: Request) {
+  return Response.json({ canvasApi: isLocal(request) && !!process.env.CANVAS_TOKEN?.trim() });
+}
+
 async function canvasApi(request: Request) {
   const token = process.env.CANVAS_TOKEN?.trim();
-  const local = LOCAL.has(new URL(request.url).hostname) && !process.env.VERCEL;
+  const local = isLocal(request);
   if (!token || !local) {
     const reason = local ? "There is no Canvas token in .env.local, so this is simulated data." : "This is simulated data.";
     return { ...simulateCanvas(await sample()), simulated: true, notice: reason };

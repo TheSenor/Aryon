@@ -159,6 +159,28 @@ export function Shell({ children }: { children: ReactNode }) {
     };
   }, [state?.courseOrder]);
 
+  // On the developer's own computer, a Canvas token in .env.local connects Aryon to Canvas by itself:
+  // first run, sample data and simulated data switch to the real feed, and an old import is refreshed.
+  // A calendar link the student pasted is never replaced.
+  const autoConnected = useRef(false);
+  const loaded = !!state;
+  const feedNow = state?.feed ?? null;
+  const simulatedNow = !!state?.simulated;
+  const updatedNow = state?.updatedAt ?? null;
+  useEffect(() => {
+    if (!loaded || autoConnected.current) return;
+    autoConnected.current = true;
+    const ownLink = feedNow && feedNow !== "sample" && feedNow !== "canvas-api";
+    if (ownLink) return;
+    const stale = !updatedNow || Date.now() - new Date(updatedNow).getTime() > 30 * 60_000;
+    if (feedNow === "canvas-api" && !simulatedNow && !stale) return;
+    fetch("/api/import").then((r) => r.json()).then(async (info) => {
+      if (!info?.canvasApi) return;
+      const problem = await importFeed("canvas-api");
+      if (problem) notify({ text: t.toast.keptItems(problem) });
+    }).catch(() => {});
+  }, [loaded, feedNow, simulatedNow, updatedNow, notify, t]);
+
   // The task workspace is modal: the page behind it can't take focus.
   // Tied to the open task, not the workspace, so the page is usable again the moment it closes.
   useEffect(() => {

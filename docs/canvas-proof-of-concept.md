@@ -2,6 +2,10 @@
 
 Aryon can now read deadlines, grades and hand-in status straight from the Canvas API, not only from the calendar link. On the import screen, choose **Try the Canvas connection (test)**.
 
+## Automatic connection on your own computer
+
+With `CANVAS_TOKEN` and `CANVAS_BASE_URL` in `.env.local`, `npm run dev` connects to your Canvas by itself. When Aryon opens on localhost and holds sample or simulated data (or has never imported), it imports from the Canvas API without asking, and it refreshes an older import after 30 minutes. A calendar link you pasted yourself is never replaced. The browser only learns whether a token exists (`GET /api/import`), never the token. Checked on 12 Dec 2026: 69 assignments across 9 courses, 22 still open, 47 handed in.
+
 ## How it works
 
 | Where it runs | What it reads |

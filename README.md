@@ -31,7 +31,7 @@ The full system is in [DESIGN.md](DESIGN.md). It started as the Sprint 2 redesig
 
 - The Aryon logo (a blue "A" with an orange flame) in the sidebar, the phone bar, the loading and welcome screens, the browser tab, the phone icon and the picture shown when the link is shared
 - Colours from the logo: cool near-white by day and the logo's deep navy at night, the logo blue for what to do next, green for done and progress, the logo orange for "soon", red only for late
-- Today opens with a short deck of task cards; tapping one opens the whole task in a workspace, with its brief, your notes and steps
+- Today opens with a short deck of task cards; tapping one opens the task in a center peek over the blurred page, with its brief, your notes and steps
 - Small, quick animations, and a little confetti when you finish a task; all of it stops if your device asks for less motion
 - English or Spanish, chosen in Settings, never mixed on one screen
 - Every suggestion says why it was made. The rules are simple and written down; nothing is presented as AI
@@ -56,7 +56,7 @@ A Next.js app that imports a Canvas calendar feed and helps you plan around it:
 - **Courses**: each course's open work, progress, grades (from Canvas and your own) and absences.
 - **Settings**: language (English or Spanish), theme, timer length, deadline reminders, the absence rule and your Canvas data.
 
-Press Ctrl+K (Cmd+K on a Mac) to search or to add a task in plain words, like "Essay draft fri 18:00 #fin". Click any card or task to open its workspace: the brief, your own notes, steps, the day you'll work on it, Mark as done, and a link back to Canvas.
+Press Ctrl+K (Cmd+K on a Mac) to search or to add a task in plain words, like "Essay draft fri 18:00 #fin". Click any card or task to open it in the peek: the brief, your own notes, steps, the day you'll work on it, Mark as done, and a link back to Canvas.
 
 ```
 npm install
@@ -66,14 +66,14 @@ npm test
 
 | Part | Where |
 |---|---|
-| Fetching and reading the Canvas feed | `lib/feed.ts`, `app/api/import` |
+| Fetching and reading the Canvas feed (connects by itself with a local token) | `lib/feed.ts`, `app/api/import` |
 | Canvas API test connection and simulated data (T-03) | `lib/canvas.ts`, [notes](docs/canvas-proof-of-concept.md) |
 | Grades (US-44, US-54), exams (US-53), absences (US-45) | `lib/grades.ts`, `lib/exams.ts`, `lib/absences.ts` |
 | Top 3 priorities (US-49) | `lib/priorities.ts` |
 | Ranking with reasons, daily briefing, study days, week load, quick add | `lib/planner.ts` |
 | Deadline alerts and reminders | `lib/alerts.ts` |
 | Theme and course colours (US-47, US-52) | `lib/theme.ts`, `lib/course-identity.ts`, `app/ui/theme.tsx` |
-| Design system (colours, type, rows, cards, workspace, motion) | `app/globals.css`, [DESIGN.md](DESIGN.md) |
+| Design system (colours, type, rows, cards, peek, motion) | `app/globals.css`, [DESIGN.md](DESIGN.md) |
 | Logo and app icons | `app/ui/brand.tsx`, `public/brand/`, `app/icon.svg`, `app/apple-icon.tsx`, `app/opengraph-image.tsx`, `app/manifest.ts` |
 | English and Spanish | `lib/i18n.ts`, `app/ui/lang.tsx` |
 | Duplicates and ordering | `lib/items.ts` |

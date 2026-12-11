@@ -145,10 +145,10 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.overlay}"
     width: "min(40rem, calc(100vw - 1.5rem))"
-  task-workspace:
+  task-peek:
     backgroundColor: "{colors.raised}"
     rounded: "16px"
-    width: "min(60rem, calc(100vw - 4rem))"
+    width: "min(44rem, calc(100vw - 1.5rem))"
   task-card:
     backgroundColor: "{colors.raised}"
     rounded: "14px"
@@ -165,7 +165,7 @@ Aryon is a student's personal command center. It reads the Canvas calendar, but 
 
 The identity comes from the Aryon logo: a royal-blue "A" with an orange flame and a navy wordmark. The rooms are cool near-white paper by day and the logo's deep navy at night. The logo blue does the pointing (selection, the primary action, today); marine green means done and progress; the logo's orange means "soon"; red is kept for late and due within a day. Dates and numbers are stamped in Geist Mono, and Literata is the one reading voice, held back for the daily headline and a few room titles.
 
-Today opens on the work itself: a short deck of task cards (the most relevant three to five), then the rest as hairline rows. A card opens into a full task workspace that grows out of it over a blurred page, where the brief, notes, steps and every action live. Motion is short, eased and tied to a change of state; finishing a task gets a small burst of confetti in the logo colours; with reduced motion all of it stops.
+Today opens on the work itself: a short deck of task cards (the most relevant three to five), then the rest as hairline rows. A card opens into a center peek that grows out of it over a blurred page, where the brief, notes, steps and every action live. Motion is short, eased and tied to a change of state; finishing a task gets a small burst of confetti in the logo colours; with reduced motion all of it stops.
 
 The whole interface speaks English or Spanish, never a mix. Canvas content (titles, briefs, course names) stays as the teachers wrote it.
 
@@ -173,7 +173,7 @@ The whole interface speaks English or Spanish, never a mix. Canvas content (titl
 - Cool near-white by day, logo navy by night; the logo blue is the single accent.
 - The logo mark and wordmark in the sidebar, phone bar, loading screen, welcome screen and app icons.
 - A deck of task cards at the top of Today; hairline rows for everything else.
-- A task workspace (modal on a laptop, sheet on a phone) for everything about one task.
+- A center peek (a small card in the middle of the page, over a blur) for everything about one task, on every screen size.
 - A right-aligned mono date slip on every task row and card.
 - Course identity as a line icon in the course hue plus the course name; no emoji.
 - English and Spanish from one dictionary (`lib/i18n.ts`); the choice is saved in the browser.
@@ -196,12 +196,12 @@ The palette is taken from the logo. Every pair below passes WCAG AA (4.5:1) for 
 
 ### Neutral
 - **Paper** (`paper`): the page in both modes, cool near-white by day and logo navy (hue 266) at night.
-- **Raised** (`raised`): buttons, inputs, task cards, the workspace, the palette, popovers.
+- **Raised** (`raised`): buttons, inputs, task cards, the peek, the palette, popovers.
 - **Sunken** (`sunken`): the sidebar, the Focus room, inline forms, segmented wells, the "no brief" note.
 - **Shelf** (`shelf`): hover, the current nav item, skeleton blocks.
 - **Hairline** (`rule`) and **Strong Hairline** (`rule-strong`): separators, and control borders.
 - **Ink**, **Quiet**, **Faint**: navy-tinted text in three steps, never pure black.
-- **Bar** (`bar`): the phone bars, paper at 86% with a blur. **Veil** (`veil`): the scrim behind the workspace and the palette, navy at 32% by day and 60% at night, with a 6px blur.
+- **Bar** (`bar`): the phone bars, paper at 86% with a blur. **Veil** (`veil`): the scrim behind the peek and the palette, navy at 32% by day and 60% at night, with a 6px blur.
 
 ### Named Rules
 **The One Blue Rule.** The logo blue is the only accent. If a second element on a screen wants to be blue, one of them is wrong.
@@ -223,7 +223,7 @@ The palette is taken from the logo. Every pair below passes WCAG AA (4.5:1) for 
 ### Hierarchy
 - **Display** (Literata 500, clamp(1.375rem → 1.75rem), 1.25, -0.02em, max 34ch): the Today briefing headline only. Room titles share the family at their own sizes: the Import title (clamp 1.75rem → 2.5rem, 1.15), the Focus task title (clamp 1.375rem → 1.875rem, 1.25), and the cleared-desk line (1.25rem, 1.4). The wordmark is the logo itself, drawn as SVG.
 - **Headline** (Geist 600, 1.375rem, -0.02em): page titles on Week, Courses and Settings.
-- **Title** (Geist 600, 1.25rem, 1.3, -0.02em): the workspace heading (1.5rem on a laptop). Task cards use 1rem (the first card 1.0625rem).
+- **Title** (Geist 600, 1.25rem, 1.3, -0.02em): the peek heading (1.375rem). Task cards use 1rem (the first card 1.0625rem).
 - **Body** (Geist 400, 0.9375rem, 1.5): everything else. Row titles are 500. Long text (Canvas briefs) runs at 1.6 with a 65ch measure.
 - **Label** (Geist 600, 0.8125rem, `quiet`): section titles, sentence case, underlined by a hairline, with a mono count at the right.
 - **Numeric** (Geist Mono 500, 0.8125rem, tabular, -0.01em): every `<time>`, every count, the slip, datelines, the week range, step days. Stat values use 1.375rem.
@@ -240,7 +240,7 @@ The palette is taken from the logo. Every pair below passes WCAG AA (4.5:1) for 
 
 A single reading column with a fixed sidebar on wide screens.
 
-- **Desktop (≥1024px):** a 15rem fixed sidebar on `sunken` with a right hairline; the main column has 2.5rem top and 3rem side padding. Pages cap at 46rem and centre (`.page`); the Week view is full width (`.page.wide`). When a task is open, the workspace sits over the page and the page behind is inert.
+- **Desktop (≥1024px):** a 15rem fixed sidebar on `sunken` with a right hairline; the main column has 2.5rem top and 3rem side padding. Pages cap at 46rem and centre (`.page`); the Week view is full width (`.page.wide`). When a task is open, the peek sits over the page and the page behind is inert.
 - **Phone and tablet (<1024px):** the sidebar is replaced by a sticky top bar (logo, search, alerts, settings) and a fixed five-slot tab bar (Today, Week, a round accent add button, Focus, Courses), both translucent paper with a 10px blur and safe-area padding. Main padding is 1.25rem by 1rem with 6.5rem at the bottom to clear the tab bar.
 - **Week:** days stack as hairline-separated rows below 768px; from 768px they become seven columns with hairline column rules (min 18rem tall). The unplanned tray sits under the grid and moves to a 15rem column beside it at ≥1600px.
 - **Settings:** label and control sit side by side; below 640px the control stacks under the label.
@@ -249,12 +249,12 @@ A single reading column with a fixed sidebar on wide screens.
 
 ## Elevation & Depth
 
-The room is flat. Depth comes from tone (`sunken` sidebar and Focus room under `raised` controls) not from shadows. Shadows appear on task cards (softly) and on things that float above the page (the workspace, popovers, the command palette, toasts). Shadows are tinted with the logo navy (hue 266), never pure black.
+The room is flat. Depth comes from tone (`sunken` sidebar and Focus room under `raised` controls) not from shadows. Shadows appear on task cards (softly) and on things that float above the page (the peek, popovers, the command palette, toasts). Shadows are tinted with the logo navy (hue 266), never pure black.
 
 ### Shadow Vocabulary
 - **Card** (`--shadow-card`): task cards at rest.
 - **Panel** (`--shadow-panel`): a task card on hover.
-- **Pop** (`--shadow-pop`): the workspace, the bottom sheet, the command palette, the alerts popover and toasts.
+- **Pop** (`--shadow-pop`): the peek, the command palette, the alerts popover and toasts.
 - **Pressed segment**: the selected option in a segmented control, and the switch knob.
 
 ### Named Rules
@@ -264,7 +264,7 @@ The room is flat. Depth comes from tone (`sunken` sidebar and Focus room under `
 
 ## Shapes
 
-Gently rounded, never soft. Controls, inputs, nav items, palette items and inline forms use 8px; small chips, segmented options and focus outlines use 5px; kbd keys use 4px with a 2px bottom border so they read as keys. Task cards are 14px. Floating surfaces go a step rounder: toasts 10px, the palette and alerts popover 12px, the phone sheet 14px on its top corners only, the workspace 16px. Full rounds are reserved for things that are round by nature: the circular check, the switch, the round add button in the tab bar, today's day number and status dots. Catalogue rows have no radius and no border box; only their bottom hairline.
+Gently rounded, never soft. Controls, inputs, nav items, palette items and inline forms use 8px; small chips, segmented options and focus outlines use 5px; kbd keys use 4px with a 2px bottom border so they read as keys. Task cards are 14px. Floating surfaces go a step rounder: toasts 10px, the palette and alerts popover 12px, the phone sheet 14px on its top corners only, the peek 16px. Full rounds are reserved for things that are round by nature: the circular check, the switch, the round add button in the tab bar, today's day number and status dots. Catalogue rows have no radius and no border box; only their bottom hairline.
 
 ## Components
 
@@ -303,7 +303,7 @@ A 1.375rem circle with a 1.5px `rule-strong` border on `raised`, with a 2.75rem 
 A 13px Lucide line icon in the course hue (`oklch(0.5 0.13 <hue>)` on light, `oklch(0.76 0.11 <hue>)` on dark) followed by the course name in `quiet` (max 18ch, ellipsis). The hue and the icon come from `lib/course-identity.ts` by the course's import order: 16 icons (book, compass, leaf, microscope and so on) and eight base hues, so every course keeps its own pair. "No course" gets a `faint` dashed circle. The short form (palette) shows the icon only.
 
 ### Type Label
-The kind of work, from `lib/task-types.ts`: Exam, Presentation, Project or Assignment. The title suggests it (English and Spanish words, a Canvas quiz is always an exam) and the student can change it in the task workspace. Set as a filled tag, 4px radius, 0.75rem 500, padding 0.05rem 0.4rem. Each type has one hue `--h` (exam 12, presentation 58, project 340, assignment 238); the background is `light-dark(oklch(0.95 0.035 h), oklch(0.3 0.06 h))` and the text `light-dark(oklch(0.45 0.13 h), oklch(0.86 0.09 h))`. It sits after the course in every row, on task cards and in Week cards; the workspace shows it as its Type control.
+The kind of work, from `lib/task-types.ts`: Exam, Presentation, Project or Assignment. The title suggests it (English and Spanish words, a Canvas quiz is always an exam) and the student can change it in the task peek. Set as a filled tag, 4px radius, 0.75rem 500, padding 0.05rem 0.4rem. Each type has one hue `--h` (exam 12, presentation 58, project 340, assignment 238); the background is `light-dark(oklch(0.95 0.035 h), oklch(0.3 0.06 h))` and the text `light-dark(oklch(0.45 0.13 h), oklch(0.86 0.09 h))`. It sits after the course in every row, on task cards and in Week cards; the peek shows it as its Type control.
 
 ### Status Pill
 Where the work stands: Not started, In progress (a step ticked off or focus time logged), Done or Late. A fully rounded pill with a 6px dot in the text colour, 0.75rem 500. Not started is `shelf` with `quiet` text; In progress uses `accent-wash` and `accent`, Done `green-wash` and `green`, Late `urgent-wash` and `urgent`. Shown in the task panel, and on Week cards only when a task is in progress or late.
@@ -334,11 +334,12 @@ A mono dateline (the real date and a greeting), the Literata headline stating th
 - **Phone:** top bar and tab bar as in Layout. The current tab is `accent`; others `faint`; labels 0.6875rem.
 - **Keyboard:** Ctrl/Cmd+K toggles the palette anywhere; outside text fields 1–5 open views, N adds a task, / searches, ? opens the shortcuts in Settings. Disabled in Focus.
 
-### Task Workspace
-Everything about one task and every action on it, in `app/ui/task-panel.tsx`. On a laptop it is a centred surface (up to 60rem wide and 88dvh tall, 16px radius, Pop shadow) over the veil, and it grows out of the card or row it was opened from (a clip-path from the opener's rectangle, 340ms) while its content fades in. On a phone it is a full-height bottom sheet that pulls down to close. The page behind is inert at every width; focus moves to the title and returns on close; Escape closes it.
-- **Head:** course / type breadcrumbs and a close button.
-- **Main column:** check and title with reasons; the brief, instructions and submission requirements from Canvas at 65ch, or a dashed "No brief from Canvas" note; **Your notes**, saved to this browser as the student types; steps with a day each.
-- **Side column (laptop) / under the title (phone):** Start focus and Mark as done (Mark not done once done), then a facts list: status, priority, due with "how soon", course, type, work-on day, focus time, source; Open in Canvas when Canvas gives a link; Edit and a two-step Delete for the student's own tasks.
+### Task Peek
+Everything about one task and every action on it, in `app/ui/task-panel.tsx`. It is a **center peek**, like Notion's: a small card in the middle of the page (up to 44rem wide and 86dvh tall, 16px radius, Pop shadow) over the blurred veil. It looks the same on a laptop and a phone (12px margins on a phone), and every place that opens a task uses it: Today's cards and rows, exams, Week cards, Courses, alerts and the palette. It grows out of the card or row that was opened (a clip-path from that element's rectangle to the peek, 340ms); closing fades and shrinks it. The page behind is inert; focus moves to the title and returns on close; Escape, the close button or a tap on the blur closes it.
+- **Head:** course / type breadcrumbs and a close button, over a hairline.
+- **Top:** check and title with the reasons, then Start focus and Mark as done (Mark not done once done).
+- **Facts:** a hairline-bounded property list in two columns (one on a narrow phone): status, priority, due with "how soon", course, type, work-on day, focus time, source.
+- **Body:** the brief, instructions and submission requirements from Canvas at 65ch (or a dashed "No brief from Canvas" note); **Your notes**, saved to this browser as the student types; steps with a day each; Open in Canvas when Canvas gives a link; Edit and a two-step Delete for the student's own tasks.
 
 ### Language
 English by default; Spanish can be chosen in Settings (the first setting), on the welcome screen, and from the command palette. The choice is saved in this browser and sets `<html lang>` before the first paint. Every word the interface shows lives in `lib/i18n.ts`, once per language, with the same shape in both; components read it through `useT()` (`app/ui/lang.tsx`) and rule modules through `msg()`. Dates use the language's locale. Error messages from the server are translated when known. Canvas content is never translated.
@@ -370,10 +371,10 @@ The theme toggle opens the new room as a circle growing from the pressed control
 ### Motion
 - **Easing:** `cubic-bezier(0.16, 1, 0.3, 1)` everywhere (`--ease-out`, and the same curve in Motion).
 - **Durations:** 150ms (`--fast`) for hover, border and colour; 220ms (`--base`) for panels, the palette, the switch, rows entering and leaving, and the check stroke; 220ms for a week change; 360ms for a card rising in; 180ms for Settle (each view arrives from 60% opacity and 4px down, no blur); a spring (stiffness 420, damping 40) for the phone sheet, which slides up from the bottom and closes when pulled down by its handle; 320ms between ticking a check and the task leaving, so the tick is seen; 420ms for the theme reveal; 600ms for number tickers.
-- **Workspace:** grows from the card that opened it (clip-path, 340ms, the shared ease); content follows 80ms later. Closing fades and shrinks to 98% in 140ms. On a phone it is the spring sheet.
+- **Peek:** grows from the card that opened it (clip-path, 340ms, the shared ease); content follows 80ms later. Closing fades and shrinks to 98% in 140ms.
 - **Done:** ticking a task off sends 22 small pieces of confetti in the logo colours from the control that did it (Web Animations, about a second, removed after), then the toast with Undo. Status and progress update at once and are saved.
 - **Loading:** while the saved state loads, the logo mark breathes over skeleton lines and three skeleton cards (a 1.4s shimmer).
-- **Reduced motion:** Motion runs with `reducedMotion="user"`; the check, Settle, the cards and the workspace switch to opacity-only; confetti is skipped; skeletons stop shimmering; the theme switch is instant; and a global rule cuts every CSS animation and transition to 0.01ms.
+- **Reduced motion:** Motion runs with `reducedMotion="user"`; the check, Settle, the cards and the peek switch to opacity-only; confetti is skipped; skeletons stop shimmering; the theme switch is instant; and a global rule cuts every CSS animation and transition to 0.01ms.
 
 ## Do's and Don'ts
 

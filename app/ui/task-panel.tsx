@@ -1,7 +1,7 @@
 "use client";
 
 import { Check as CheckIcon, ExternalLink, FileQuestion, Pencil, Timer, Trash2, Undo2, X } from "lucide-react";
-import { motion, useDragControls, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -14,7 +14,7 @@ import { dueIn } from "../../lib/priorities.ts";
 import { addStep, deleteTask, editTask, planDay, removeStep, setNotes, setType, toggleStep } from "../../lib/store.ts";
 import { taskType, taskTypes } from "../../lib/task-types.ts";
 import type { TaskType } from "../../lib/task-types.ts";
-import { useApp, useWide } from "./shell.tsx";
+import { useApp } from "./shell.tsx";
 import { Check, CourseTag, PriorityMark, Reasons, StatusPill, toneOf, TypeLabel, courseLabel } from "./task.tsx";
 
 const dayLabel = (key: string) => {
@@ -24,26 +24,16 @@ const dayLabel = (key: string) => {
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-/** Where the workspace sits on a laptop; mirrors `.panel` in globals.css. */
-function workspaceBox() {
-  const width = Math.min(960, innerWidth - 64);
-  const height = Math.min(innerHeight * 0.88, 840);
-  const left = (innerWidth - width) / 2;
-  const top = (innerHeight - height) / 2;
-  return { left, top, right: left + width, bottom: top + height };
-}
-
-/** The clip that makes the workspace start as the card it was opened from. */
-function clipFrom(origin: DOMRect) {
-  const box = workspaceBox();
+/** The clip that makes the peek start as the card or row it was opened from. */
+function clipFrom(origin: DOMRect, box: DOMRect) {
   const px = (n: number) => `${Math.max(0, Math.round(n))}px`;
-  return `inset(${px(origin.top - box.top)} ${px(box.right - origin.right)} ${px(box.bottom - origin.bottom)} ${px(origin.left - box.left)} round 14px)`;
+  return `inset(${px(origin.top - box.top)} ${px(box.right - origin.right)} ${px(box.bottom - origin.bottom)} ${px(origin.left - box.left)} round 12px)`;
 }
 
 /**
- * The task workspace: everything about one task, and every action on it.
- * On a laptop it grows out of the card or row it was opened from, over a
- * blurred page; on a phone it is a sheet that pulls down to close.
+ * The task peek: everything about one task, and every action on it, in a small
+ * card in the middle of the page over a blur (the same on a laptop and a phone).
+ * It grows out of the card or row it was opened from.
  */
 export function TaskPanel({ item }: { item: Item }) {
   const { state, now, closeTask, complete, reopen, origin } = useApp();
@@ -57,9 +47,16 @@ export function TaskPanel({ item }: { item: Item }) {
   const scored = scoreItem(item, now.getTime(), plan);
   const progress = stepProgress(plan);
   const minutes = focusMinutesFor(state.sessions, item.id);
-  const wide = useWide();
-  // Read once on open: the card's place when it was clicked.
-  const [from] = useState(() => (wide && !reduce && origin ? clipFrom(origin) : null));
+  const panel = useRef<HTMLElement>(null);
+  // Grow out of the card that was clicked: the clip starts at its rectangle and opens to the peek.
+  useLayoutEffect(() => {
+    const el = panel.current;
+    if (!el || reduce || !origin) return;
+    el.animate(
+      [{ clipPath: clipFrom(origin, el.getBoundingClientRect()) }, { clipPath: "inset(0px 0px 0px 0px round 16px)" }],
+      { duration: 340, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+    );
+  }, [origin, reduce]);
 
   // Focus moves to the title when the workspace opens and goes back where it came from when it closes.
   const returnTo = useRef<Element | null>(null);
@@ -83,7 +80,6 @@ export function TaskPanel({ item }: { item: Item }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [closeTask]);
 
-  const drag = useDragControls();
   const dueDay = dateField(new Date(item.due));
   const planOptions = [...new Set([...days.filter((d) => d <= dueDay), ...(plan.day ? [plan.day] : [])])].sort();
   const details = item.brief || item.instructions || item.submissionRequirements;
@@ -91,32 +87,22 @@ export function TaskPanel({ item }: { item: Item }) {
 
   const enter = reduce
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.15 } }
-    : wide
-      ? {
-          initial: from ? { clipPath: from, opacity: 0.6 } : { opacity: 0, scale: 0.97, y: 8 },
-          animate: { clipPath: "inset(0px 0px 0px 0px round 16px)", opacity: 1, scale: 1, y: 0 },
-          exit: { opacity: 0, scale: 0.98, transition: { duration: 0.14 } },
-          transition: { duration: 0.34, ease: EASE },
-        }
-      : {
-          initial: { y: "100%" },
-          animate: { y: 0 },
-          exit: { y: "100%", transition: { duration: 0.22, ease: [0.4, 0, 1, 1] as const } },
-          transition: { type: "spring" as const, stiffness: 420, damping: 40 },
-        };
+    : {
+        initial: { opacity: 0, scale: origin ? 1 : 0.97, y: origin ? 0 : 8 },
+        animate: { opacity: 1, scale: 1, y: 0 },
+        exit: { opacity: 0, scale: 0.98, transition: { duration: 0.14 } },
+        transition: { duration: 0.28, ease: EASE },
+      };
 
   return (
     <>
       <motion.div className="scrim" onClick={closeTask} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} />
       <motion.aside
+        ref={panel}
         className="panel" role="dialog" aria-modal="true" aria-labelledby="panel-title"
         {...enter}
-        // Phones: pull the sheet down by its handle to close it.
-        drag={wide ? false : "y"} dragListener={false} dragControls={drag}
-        dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.7 }}
-        onDragEnd={(_, info) => { if (info.offset.y > 110 || info.velocity.y > 500) closeTask(); }}
       >
-        <div className="panel-head" onPointerDown={(event) => { if (!wide) drag.start(event); }}>
+        <div className="panel-head">
           <div className="crumbs">
             <CourseTag course={item.course} />
             <span className="sep" aria-hidden="true">/</span>
