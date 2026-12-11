@@ -79,5 +79,7 @@ David approved these features for Sprint 2, and Cesar built them on the branch `
 | US-74: Task cards and task workspace | Cesar | Done | Up to five cards on Today; each opens a full task view with brief, notes, steps, Open in Canvas and Mark as done. |
 | US-75: Animations and a small celebration | Cesar | Done | Smooth cards and screens, a loading screen, confetti on Done; all off with reduced motion. |
 | US-76: English and Spanish | Cesar | Done | Language picked in Settings or on the welcome screen and remembered; quick add understands Spanish dates. |
+| US-77: Center peek for tasks | Cesar | Done | Every task opens in a small centered card over a blurred page, on every screen size, growing out of what was clicked. |
+| US-78: Connect to Canvas by itself on my computer | Cesar | Done | With a token in `.env.local`, Aryon loads the real Canvas assignments on localhost without a button, and refreshes old data. |
 
 The redesign also covers some older stories from the Later list: US-56, US-57, US-21, US-27, US-20, US-13 and US-07.
