@@ -14,6 +14,8 @@ export type Item = {
   done: boolean;
   /** Set when the Canvas API says it's a quiz. Titles are checked too (lib/exams.ts). */
   kind?: "exam";
+  /** The type the student picked (lib/task-types.ts). Kept when Canvas is imported again. */
+  type?: "exam" | "presentation" | "project" | "assignment";
   brief?: string;
   instructions?: string;
   submissionRequirements?: string;
@@ -55,10 +57,15 @@ export function tidy(items: Item[]): Item[] {
  */
 export function mergeImport(existing: Item[], imported: ImportedItem[]): Item[] {
   const done = new Set(existing.filter((item) => item.done).flatMap((item) => [item.id, sameItemKey(item)]));
-  const canvas = imported.map(({ submitted, ...item }): Item => ({
-    ...item,
-    source: "canvas",
-    done: !!submitted || done.has(item.id) || done.has(sameItemKey(item)),
-  }));
+  const types = new Map(existing.flatMap((item) => (item.type ? [[item.id, item.type], [sameItemKey(item), item.type]] as const : [])));
+  const canvas = imported.map(({ submitted, ...item }): Item => {
+    const type = types.get(item.id) ?? types.get(sameItemKey(item));
+    return {
+      ...item,
+      source: "canvas",
+      done: !!submitted || done.has(item.id) || done.has(sameItemKey(item)),
+      ...(type && { type }),
+    };
+  });
   return tidy([...canvas, ...existing.filter((item) => item.source === "manual")]);
 }

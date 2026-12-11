@@ -1,17 +1,15 @@
 import { HOUR } from "./dates.ts";
+import { msg } from "./i18n.ts";
 import { dueTime } from "./items.ts";
 import type { Item } from "./items.ts";
+import { taskType } from "./task-types.ts";
 
 /**
- * US-53: Canvas has no "exam" type, so Aryon infers it (rule from T-01):
- * 1. the Canvas API says it's a quiz, or
- * 2. the title has an exam word, in English or Spanish. This also works with
- *    the calendar link, so teacher events like "Final exam" count too.
- * "Final" alone is left out: "Final report" is not an exam.
+ * US-53: Canvas has no "exam" type, so Aryon infers it from a quiz or an exam
+ * word in the title (rule from T-01, see lib/task-types.ts). The student can
+ * change the type of any task, and their choice wins.
  */
-const EXAM_WORDS = /(?<!\p{L})(exams?|midterms?|tests?|quiz(?:zes)?|ex[aá]men(?:es)?|parcial(?:es)?|pruebas?)(?!\p{L})/iu;
-
-export const isExam = (item: Pick<Item, "title" | "kind">) => item.kind === "exam" || EXAM_WORDS.test(item.title);
+export const isExam = (item: Pick<Item, "title" | "kind" | "type">) => taskType(item) === "exam";
 
 /** How far ahead Focus looks for exams. */
 export const EXAM_WINDOW = 30 * 24 * HOUR;
@@ -32,7 +30,7 @@ export function upcomingExams(items: Item[], now: number): UpcomingExam[] {
 }
 
 /** "Today", "Tomorrow", "In 5 days". */
-export const daysLeftLabel = (days: number) => (days === 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`);
+export const daysLeftLabel = (days: number) => msg().daysLeft(days);
 
 /** The courses to start studying for, in the order of their next exam. */
 export const coursesToStudy = (exams: UpcomingExam[]) => [...new Set(exams.map((exam) => exam.item.course))];

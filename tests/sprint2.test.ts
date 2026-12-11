@@ -17,7 +17,8 @@ test("course markers survive refreshed, completed and newly added courses, inclu
   assert.deepEqual(extendCourseOrder(saved, [{ course: "Art" }, { course: "Math" }]), ["Math", "Writing", "Art"]);
   const markers = Array.from({ length: 60 }, (_, i) => courseIdentity(i));
   assert.equal(new Set(markers.map(marker => marker.hue)).size, 60);
-  assert.equal(new Set(markers.map(marker => marker.emoji)).size, 60);
+  assert.equal(new Set(markers.map(marker => `${marker.icon} ${marker.hue}`)).size, 60);
+  assert.equal(new Set(markers.slice(0, 16).map(marker => marker.icon)).size, 16);
 });
 
 test("Focus shows upcoming unfinished exams in date order and does not misclassify a final report", () => {

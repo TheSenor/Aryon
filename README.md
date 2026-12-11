@@ -1,6 +1,6 @@
 # The Aryon Project (Name TBD)
 
-A simple layer on top of Canvas LMS for university students: every Canvas deadline in one calm, mobile-first view.
+A personal study command center for university students. Aryon reads your Canvas deadlines and turns them into a calm plan for today and the week. Canvas is only the source; Aryon is where you decide what to do next. In English and Spanish.
 
 ## Problem
 
@@ -27,10 +27,14 @@ See [progress](docs/progress.md) for the status of each one in Sprint 1 and Spri
 
 ## Design direction
 
-- **Focus** brings together upcoming exams, the top three unfinished priorities and course progress with available grades
-- Calm, premium, spacious; one accent colour for urgency, muted course colours
-- Mobile-first, low-friction loop: open, see, act
-- Always show where an item came from (Canvas or added by hand)
+The full system is in [DESIGN.md](DESIGN.md). It started as the Sprint 2 redesign approved by David, and now follows the Aryon logo.
+
+- The Aryon logo (a blue "A" with an orange flame) in the sidebar, the phone bar, the loading and welcome screens, the browser tab, the phone icon and the picture shown when the link is shared
+- Colours from the logo: cool near-white by day and the logo's deep navy at night, the logo blue for what to do next, green for done and progress, the logo orange for "soon", red only for late
+- Today opens with a short deck of task cards; tapping one opens the task in a center peek over the blurred page, with its brief, your notes and steps
+- Small, quick animations, and a little confetti when you finish a task; all of it stops if your device asks for less motion
+- English or Spanish, chosen in Settings, never mixed on one screen
+- Every suggestion says why it was made. The rules are simple and written down; nothing is presented as AI
 
 ## Open questions
 
@@ -43,13 +47,16 @@ See [progress](docs/progress.md) for the status of each one in Sprint 1 and Spri
 
 Live demo: https://aryon-olive.vercel.app
 
-A Next.js app that imports a Canvas calendar feed and shows what's due in three views:
+A Next.js app that imports a Canvas calendar feed and helps you plan around it:
 
-- **Focus**: upcoming exams, your top 3 priorities, and course progress with grades.
-- **Week**: a board with one column per day; tap or hover a task to preview it.
-- **Courses**: each course's tasks, progress, grades (from Canvas and your own) and absences.
+- **Today**: a short daily briefing, then a deck of up to five task cards (the one to do first has a Start focus button), what comes after, the exams to study for with a button to plan study days, and how each course is going (progress and grade).
+- **Week**: a calendar with one column per day. Each task is a card with its course, status (Not started, In progress, Done, Late), days left and a coloured type label. Drag a task onto the day you'll work on it; on a phone, open it and pick a day.
+- **Task types**: every task is an Exam (red), Presentation (orange), Project (plum) or Assignment (blue). Aryon guesses the type from the title, in English or Spanish, and you can change it in the task's details. Your choice is kept when Canvas is imported again.
+- **Focus**: a timer for one task (25 minutes of work and 5 of rest by default) that keeps track of the time you put in.
+- **Courses**: each course's open work, progress, grades (from Canvas and your own) and absences.
+- **Settings**: language (English or Spanish), theme, timer length, deadline reminders, the absence rule and your Canvas data.
 
-It has a light and a dark theme, and each course keeps its own colour and emoji everywhere.
+Press Ctrl+K (Cmd+K on a Mac) to search or to add a task in plain words, like "Essay draft fri 18:00 #fin". Click any card or task to open it in the peek: the brief, your own notes, steps, the day you'll work on it, Mark as done, and a link back to Canvas.
 
 ```
 npm install
@@ -59,11 +66,16 @@ npm test
 
 | Part | Where |
 |---|---|
-| Fetching and reading the Canvas feed | `lib/feed.ts`, `app/api/import` |
+| Fetching and reading the Canvas feed (connects by itself with a local token) | `lib/feed.ts`, `app/api/import` |
 | Canvas API test connection and simulated data (T-03) | `lib/canvas.ts`, [notes](docs/canvas-proof-of-concept.md) |
 | Grades (US-44, US-54), exams (US-53), absences (US-45) | `lib/grades.ts`, `lib/exams.ts`, `lib/absences.ts` |
 | Top 3 priorities (US-49) | `lib/priorities.ts` |
-| Theme and course colours (US-47, US-52) | `lib/theme.ts`, `lib/course-identity.ts` |
+| Ranking with reasons, daily briefing, study days, week load, quick add | `lib/planner.ts` |
+| Deadline alerts and reminders | `lib/alerts.ts` |
+| Theme and course colours (US-47, US-52) | `lib/theme.ts`, `lib/course-identity.ts`, `app/ui/theme.tsx` |
+| Design system (colours, type, rows, cards, peek, motion) | `app/globals.css`, [DESIGN.md](DESIGN.md) |
+| Logo and app icons | `app/ui/brand.tsx`, `public/brand/`, `app/icon.svg`, `app/apple-icon.tsx`, `app/opengraph-image.tsx`, `app/manifest.ts` |
+| English and Spanish | `lib/i18n.ts`, `app/ui/lang.tsx` |
 | Duplicates and ordering | `lib/items.ts` |
 | Saved data (on the device) | `lib/store.ts` |
 | Screens | `app/` |
@@ -111,3 +123,28 @@ Copied from the team's Scrum Board. Newest entries are at the bottom.
 | 10 Dec 2026 | Sprint 2 | Cesar | Finished US-45, now that David said yes. In each course you put how many hours of class it has per week and how many hours you've missed, and Aryon tells you how many you can still miss (20% of the 15 weeks). It warns you when you're close and when you're over. | Help Julio with the Focus dashboard (US-48): he builds the layout, and I connect the exam, top 3, progress and grade blocks. | For now the hours missed have to be copied by hand from the ESIC portal. Reading them automatically would need our university login, so it's an idea for later. |
 | 10 Dec 2026 | Sprint 2 | Cesar | Finished US-44. You can now add your own grades in each course, and Aryon shows your average from those plus the grades that come from Canvas. | Check that Focus shows the exams, top 3, course progress and grades from my work (US-48). | None. |
 | 10 Dec 2026 | Sprint 2 | Cesar | Today we merged all the pull requests we had so far into the main version of Aryon: the top 3, the Canvas work, the new design, grades, exams, absences, and Julio's Week board and Focus dashboard. I checked that everything works together. | Julio still has some Sprint 2 tasks to finish. Once he's done, we'll merge again. | None. |
+| 10 Dec 2026 | Sprint 2 | Cesar | Finished T-06, now that David approved it. I redesigned all of Aryon with a calmer look: marine green with one blue accent, simple rows instead of cards, and light and dark modes that work the same on a phone and a computer. | Add a short daily briefing on Today (US-60). | The new design shows the course colour but not the emoji, and Today replaces the Focus dashboard. I need to agree that with Julio (US-52, US-48). |
+| 10 Dec 2026 | Sprint 2 | Cesar | Finished US-60. When you open Aryon you now get a short summary of your day: what's due soon, which task to start with, your busiest day and exams you haven't planned for. | Make the task order explain itself (US-61). | None. |
+| 10 Dec 2026 | Sprint 2 | Cesar | Finished US-61. Tasks are now in order by how soon they're due, exams and how busy your days are, and each one says why it's there. | Build a focus timer (US-62). | None. |
+| 10 Dec 2026 | Sprint 2 | Cesar | Finished US-62. You can start a 25 minute focus timer on one task, with a 5 minute break, and Aryon remembers how long you worked on it. | Let students plan their week by dragging tasks (US-63). | None. |
+| 10 Dec 2026 | Sprint 2 | Cesar | Finished US-63. In Week you can drag a task onto the day you'll work on it. On a phone you open the task and pick the day. | Add a quick search and add box (US-64). | None. |
+| 10 Dec 2026 | Sprint 2 | Cesar | Finished US-64. Ctrl+K opens a box where you can search, jump anywhere, or add a task just by typing something like 'Essay draft fri 18:00'. | Help students plan study days before exams (US-65). | None. |
+| 10 Dec 2026 | Sprint 2 | Cesar | Finished US-65. One button now spreads study sessions over the quietest days before an exam. | Add alerts and reminders for deadlines (US-66). | None. |
+| 10 Dec 2026 | Sprint 2 | Cesar | Finished US-66. Aryon now warns you about late and soon-due work, and if you switch it on, your browser reminds you 24 hours before a deadline. | Show all of a task's details in one place (US-67). | The browser reminder only works while Aryon is open in a tab. Phone or email reminders will need accounts (US-05). |
+| 10 Dec 2026 | Sprint 2 | Cesar | Finished US-67. Clicking a task opens its details: brief, steps, the day you'll work on it and a link to Canvas. This also covered some older ideas, like editing your own tasks and splitting work into steps. | Show the redesign to David and Julio and merge it once we agree. | None. |
+| 10 Dec 2026 | Sprint 2 | Cesar | Finished US-68. Every task now has a coloured label saying if it's an exam, a presentation, a project or an assignment. Aryon guesses it from the title, and you can change it yourself. | Make the Week view look like a real calendar (US-69). | None. |
+| 10 Dec 2026 | Sprint 2 | Cesar | Finished US-69. Week now looks like a calendar, with a card for each task showing its course, whether you've started it, how many days are left and its label. | Show the redesign to David and Julio and merge it once we agree. | None. |
+| 10 Dec 2026 | Sprint 2 | Cesar | Finished US-70. I cleaned up the look: calmer colours, simpler Week cards, and the Today headline is shorter. | Make sure everything fits on a phone (US-71). | None. |
+| 10 Dec 2026 | Sprint 2 | Cesar | Finished US-71. Today, Focus and Courses no longer scroll sideways on a phone, and the task sheet slides up and closes with a swipe. | Show the redesign to David and Julio and merge it once we agree. | None. |
+| 12 Dec 2026 | Sprint 2 | Cesar | Julio is off sick, so I took over his Sprint 2 tasks. Finished US-52: every course now has its own colour and a small icon, like a book or a compass, and you see the same one in Today, Week and Courses. | Turn Today into the dashboard (US-48). | We dropped the emoji idea because the new design doesn't use emoji, so it's an icon instead. |
+| 12 Dec 2026 | Sprint 2 | Cesar | Finished US-48 for Julio. Today now has three clear parts: what to do next, which exams to study for, and how each course is going, with your progress and your grade. | Add the task preview in Week (US-50). | Focus stays as the timer, so the dashboard lives on Today. David should OK that. |
+| 12 Dec 2026 | Sprint 2 | Cesar | Finished US-50 for Julio. On a computer, if you rest the mouse on a task in Week, a small see-through box shows its brief, instructions, what to hand in and the deadline. On a phone you tap it and the full details open. | Check the calm design and the Week board (US-37, US-46). | Canvas doesn't always send the brief, so some tasks just say so. |
+| 12 Dec 2026 | Sprint 2 | Cesar | Finished US-37 for Julio. The blue colour now only marks the one task you should do first, on Today and in Week. | Check the Week board (US-46). | None. |
+| 12 Dec 2026 | Sprint 2 | Cesar | Finished US-46 for Julio. Week already shows one column per day with a card for each task since the calendar I built (US-69), so I checked it against what we agreed and closed it. | Check light and dark mode (US-47). | None. |
+| 12 Dec 2026 | Sprint 2 | Cesar | Finished US-47 for Julio. You can pick light or dark in Settings, every tab follows it, and Aryon remembers it next time you open it. | Update the academic workflow map (T-04). | None. |
+| 12 Dec 2026 | Sprint 2 | Cesar | Finished T-04 for Julio. I updated the map of the six steps of an assignment so it matches the app as it is now. All of Julio's Sprint 2 tasks are done. | Add the Aryon logo to the app (US-72): the browser tab, the phone icon and the picture when you share the link. | I still need the logo file. David will look at the map in the Sprint Review. |
+| 12 Dec 2026 | Sprint 2 | Cesar | Finished US-72. Aryon now has its own logo in the browser tab, on the phone's home screen and in the picture you see when someone shares the link. | Put the logo and its colours in the app (US-73). | None. |
+| 12 Dec 2026 | Sprint 2 | Cesar | Finished US-73. The logo is in the side menu, the phone bar and the welcome and loading screens, and the colours come from it: blue for what's next, green for done, orange for soon. Dark mode is the logo's navy. I checked that all the text is easy to read. | Turn Today's tasks into cards you can open (US-74). | None. |
+| 12 Dec 2026 | Sprint 2 | Cesar | Finished US-74. Today starts with a few task cards. Tap one and the whole task opens: the brief, your own notes, steps, the deadline, a link to Canvas and Mark as done. On a phone you swipe through the cards. | Make it feel smoother (US-75). | Canvas doesn't always send the brief, so those cards say so and point you to Canvas. |
+| 12 Dec 2026 | Sprint 2 | Cesar | Finished US-75. Screens and cards move smoothly, there's a loading screen with the logo instead of a blank page, and finishing a task throws a little confetti. If your phone asks for less motion, it all switches off. | Add Spanish (US-76). | None. |
+| 12 Dec 2026 | Sprint 2 | Cesar | Finished US-76. You can now use Aryon in English or Spanish. You pick it in Settings or on the welcome screen and it remembers. Adding a task also understands Spanish, like 'Ensayo mañana 18:00'. | Show the new look to David and Julio and merge it once we agree. | Canvas titles and briefs stay as the teachers wrote them, so they don't get translated. |
